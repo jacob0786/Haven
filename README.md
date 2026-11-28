@@ -9,7 +9,7 @@ encrypted, and with no internet access at all.
 - Samsung Health with your Galaxy Watch paired, for watch data
 
 ## Install
-1. Download the latest `Haven-x.y.z.apk` from the [Releases](../../releases) page and tap it.
+1. Download the latest [`dist/Haven.apk`](https://raw.githubusercontent.com/jacob0786/haven/main/dist/Haven.apk) and tap it.
 2. When Android asks, allow your file manager or browser to install unknown apps.
    Play Protect may say it doesn't recognise the developer, because this is your own app.
    Choose **Install anyway**.
@@ -61,8 +61,11 @@ and `android.jar` for API 34 and 35 in `$HAVEN_SDK`.
 Haven has no internet permission, so it never checks for updates itself. Use
 [Obtainium](https://github.com/ImranR98/Obtainium), a free open-source updater:
 1. Install Obtainium (from its GitHub releases or F-Droid).
-2. Tap **Add app** and paste this repository's URL, then tap **Add**.
-3. Obtainium notifies you when a new release is published; tap **Update** to install it.
+2. Tap **Add app** and paste this direct link:
+   `https://raw.githubusercontent.com/jacob0786/haven/main/dist/Haven.apk`
+   Obtainium recognises it as a direct APK link. Tap **Add**.
+3. Obtainium checks the link periodically and offers an update whenever a newer Haven is
+   published there; tap **Update** to install it.
 
 Updates install over the existing app because every release is signed with the same key.
 The signing key is never stored in this repository.
