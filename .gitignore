@@ -1,0 +1,6 @@
+build/
+*.jks
+*.keystore
+password.txt
+*.apk
+qa-report.txt
