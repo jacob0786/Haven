@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path
+        name="route_exports"
+        path="route_exports/" />
+    <cache-path
+        name="workout_exports"
+        path="workout_exports/" />
+    <cache-path
+        name="diagnostics_exports"
+        path="diagnostics_exports/" />
+    <cache-path
+        name="report_exports"
+        path="report_exports/" />
+    <cache-path
+        name="medical_exports"
+        path="medical_exports/" />
+    <files-path
+        name="medical_documents"
+        path="medical_documents/" />
+</paths>

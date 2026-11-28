@@ -1,0 +1,401 @@
+package tech.mmarca.openvitals.features.manualentry.activity.routeimport
+
+import tech.mmarca.openvitals.features.manualentry.*
+import tech.mmarca.openvitals.features.manualentry.activity.*
+import tech.mmarca.openvitals.features.manualentry.activity.recording.*
+import tech.mmarca.openvitals.features.manualentry.activity.routeimport.*
+import tech.mmarca.openvitals.features.manualentry.body.*
+import tech.mmarca.openvitals.features.manualentry.hydration.*
+import tech.mmarca.openvitals.features.manualentry.mindfulness.*
+import tech.mmarca.openvitals.features.manualentry.vitals.*
+
+
+
+import java.io.ByteArrayOutputStream
+import java.time.Instant
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RouteFileParserTest {
+
+    @Test fun `parse extracts timestamped GPX track points and summaries`() {
+        val result = RouteFileParser.parse(
+            """
+            <gpx version="1.1" creator="OpenTracks">
+              <trk>
+                <name>Morning ride</name>
+                <desc>Easy commute</desc>
+                <type>cycling</type>
+                <trkseg>
+                  <trkpt lat="59.0000" lon="24.0000">
+                    <ele>10.0</ele>
+                    <time>2026-05-26T08:30:00Z</time>
+                  </trkpt>
+                  <trkpt lat="59.0010" lon="24.0020">
+                    <ele>18.0</ele>
+                    <time>2026-05-26T08:31:00Z</time>
+                  </trkpt>
+                </trkseg>
+              </trk>
+            </gpx>
+            """.trimIndent(),
+            fileName = "run.gpx",
+        )
+
+        assertEquals("run.gpx", result.fileName)
+        assertEquals("Morning ride", result.name)
+        assertEquals("Easy commute", result.description)
+        assertEquals("cycling", result.type)
+        assertEquals(2, result.points.size)
+        assertEquals(8.0, result.elevationGainedMeters, 0.001)
+        assertTrue(result.distanceMeters > 0.0)
+    }
+
+    @Test fun `import gain goes through the smoothing filter, not a raw sum`() {
+        // 10, 12, 10: a raw positive-delta sum says 2 m; the filter sees only noise.
+        val result = RouteFileParser.parse(
+            """
+            <gpx version="1.1">
+              <trk><trkseg>
+                <trkpt lat="59.0000" lon="24.0000"><ele>10.0</ele><time>2026-05-26T08:30:00Z</time></trkpt>
+                <trkpt lat="59.0010" lon="24.0020"><ele>12.0</ele><time>2026-05-26T08:31:00Z</time></trkpt>
+                <trkpt lat="59.0020" lon="24.0040"><ele>10.0</ele><time>2026-05-26T08:32:00Z</time></trkpt>
+              </trkseg></trk>
+            </gpx>
+            """.trimIndent(),
+            fileName = "jitter.gpx",
+        )
+
+        assertEquals(0.0, result.elevationGainedMeters, 0.001)
+    }
+
+    @Test fun `parseFile extracts timestamped KML gx track from KMZ`() {
+        val result = RouteFileParser.parseFile(
+            kmzBytes(
+                """
+                <kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+                  <Document>
+                    <name>Archive route</name>
+                    <Placemark>
+                      <name>Evening run</name>
+                      <description>Progression effort</description>
+                      <gx:Track>
+                        <when>2026-05-26T18:00:00Z</when>
+                        <when>2026-05-26T18:01:00Z</when>
+                        <gx:coord>24.0000 59.0000 10.0</gx:coord>
+                        <gx:coord>24.0020 59.0010 22.0</gx:coord>
+                      </gx:Track>
+                    </Placemark>
+                  </Document>
+                </kml>
+                """.trimIndent(),
+            ),
+            fileName = "run.kmz",
+        )
+
+        assertEquals("run.kmz", result.fileName)
+        assertEquals("Evening run", result.name)
+        assertEquals("Progression effort", result.description)
+        assertEquals(2, result.points.size)
+        assertEquals(12.0, result.elevationGainedMeters, 0.001)
+        assertTrue(result.distanceMeters > 0.0)
+    }
+
+    @Test fun `parseFile extracts timestamped FIT activity records and sport`() {
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.activity(
+                sport = 2,
+                points = listOf(
+                    FitTestPoint(
+                        time = Instant.parse("2026-05-26T08:30:00Z"),
+                        latitude = 59.0000,
+                        longitude = 24.0000,
+                        altitudeMeters = 10.0,
+                    ),
+                    FitTestPoint(
+                        time = Instant.parse("2026-05-26T08:31:00Z"),
+                        latitude = 59.0010,
+                        longitude = 24.0020,
+                        altitudeMeters = 22.0,
+                    ),
+                ),
+            ),
+            fileName = "morning-ride.fit",
+        )
+
+        assertEquals("morning-ride.fit", result.fileName)
+        assertEquals("cycling", result.type)
+        assertEquals(2, result.points.size)
+        assertEquals(Instant.parse("2026-05-26T08:30:00Z"), result.startTime)
+        assertEquals(Instant.parse("2026-05-26T08:31:00Z"), result.endTime)
+        assertEquals(12.0, result.elevationGainedMeters, 0.001)
+        assertTrue(result.distanceMeters > 0.0)
+    }
+
+    @Test fun `parseFile imports FIT activity without GPS route`() {
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.activity(
+                sport = 10,
+                points = emptyList(),
+                sessionTime = Instant.parse("2026-05-26T08:30:00Z"),
+                elapsedSeconds = 45 * 60,
+                totalCaloriesKcal = 220,
+            ),
+            fileName = "indoor-workout.fit",
+        )
+
+        assertEquals("indoor-workout.fit", result.fileName)
+        assertEquals("training", result.type)
+        assertTrue(result.points.isEmpty())
+        assertEquals(Instant.parse("2026-05-26T08:30:00Z"), result.startTime)
+        assertEquals(Instant.parse("2026-05-26T09:15:00Z"), result.endTime)
+        // FIT session field 11 is `total_calories`; there is no active-calorie field, so active stays unknown.
+        assertEquals(220.0, result.totalCaloriesKcal!!, 0.001)
+        assertNull(result.activeCaloriesKcal)
+    }
+
+    @Test fun `a RUNNING FIT file doubles the cadence into steps`() {
+        // FIT reports running cadence as strides per minute; Health Connect wants steps. 90 spm is 180 steps.
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.activity(
+                sport = 1, // running
+                points = listOf(
+                    FitTestPoint(
+                        time = Instant.parse("2026-05-26T08:30:00Z"),
+                        latitude = 59.0000,
+                        longitude = 24.0000,
+                        altitudeMeters = 10.0,
+                        cadence = 90,
+                    ),
+                ),
+                sessionTime = Instant.parse("2026-05-26T08:30:00Z"),
+                elapsedSeconds = 600,
+            ),
+            fileName = "run.fit",
+        )
+
+        assertEquals(180L, result.bleSamples.stepsCadenceSamples.single().stepsPerMinute)
+        assertTrue(result.bleSamples.cyclingCadenceSamples.isEmpty())
+    }
+
+    @Test fun `parseFile imports FIT activity and ignores unusable one point route`() {
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.activity(
+                sport = 2,
+                points = listOf(
+                    FitTestPoint(
+                        time = Instant.parse("2026-05-26T08:30:00Z"),
+                        latitude = 59.0000,
+                        longitude = 24.0000,
+                        altitudeMeters = 10.0,
+                    ),
+                ),
+                sessionTime = Instant.parse("2026-05-26T08:30:00Z"),
+                elapsedSeconds = 10 * 60,
+                totalDistanceMeters = 2_400.0,
+            ),
+            fileName = "single-point.fit",
+        )
+
+        assertEquals("cycling", result.type)
+        assertTrue(result.points.isEmpty())
+        assertEquals(2_400.0, result.distanceMeters, 0.001)
+        assertEquals(Instant.parse("2026-05-26T08:40:00Z"), result.endTime)
+    }
+
+    @Test fun `parseFile imports FIT course as route without activity time range`() {
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.course(
+                name = "Park Loop",
+                sport = 2,
+                points = listOf(
+                    FitTestPoint(
+                        time = Instant.parse("2026-05-26T08:30:00Z"),
+                        latitude = 59.0000,
+                        longitude = 24.0000,
+                        altitudeMeters = 10.0,
+                    ),
+                    FitTestPoint(
+                        time = Instant.parse("2026-05-26T08:35:00Z"),
+                        latitude = 59.0010,
+                        longitude = 24.0020,
+                        altitudeMeters = 22.0,
+                    ),
+                ),
+                totalDistanceMeters = 2_400.0,
+                elapsedSeconds = 10 * 60,
+            ),
+            fileName = "park-loop.fit",
+        )
+
+        assertEquals("Park Loop", result.name)
+        assertEquals("cycling", result.type)
+        assertEquals(2, result.points.size)
+        assertFalse(result.hasRecordedTimestamps)
+        assertFalse(result.hasImportedTimeRange)
+        assertEquals(2_400.0, result.distanceMeters, 0.001)
+        assertEquals(600L, result.durationSeconds)
+    }
+
+    @Test fun `parseFile imports sparse FIT course without route geometry`() {
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.course(
+                name = "Tiny Course",
+                sport = 11,
+                points = listOf(
+                    FitTestPoint(
+                        time = Instant.parse("2026-05-26T08:30:00Z"),
+                        latitude = 59.0000,
+                        longitude = 24.0000,
+                        altitudeMeters = 10.0,
+                    ),
+                ),
+                totalDistanceMeters = 0.0,
+                elapsedSeconds = 5 * 60,
+            ),
+            fileName = "tiny-course.fit",
+        )
+
+        assertEquals("Tiny Course", result.name)
+        assertEquals("walking", result.type)
+        assertTrue(result.points.isEmpty())
+        assertFalse(result.hasRecordedTimestamps)
+        assertFalse(result.hasImportedTimeRange)
+        assertEquals(5 * 60L, result.durationSeconds)
+    }
+
+    @Test fun `parseFile imports FIT workout definition without activity session`() {
+        val result = RouteFileParser.parseFile(
+            FitTestFiles.workout(
+                name = "Tempo Run",
+                sport = 1,
+                timeStepSeconds = listOf(10 * 60, 5 * 60),
+            ),
+            fileName = "tempo-run.fit",
+        )
+
+        assertEquals("Tempo Run", result.name)
+        assertEquals("running", result.type)
+        assertTrue(result.points.isEmpty())
+        assertFalse(result.hasRecordedTimestamps)
+        assertFalse(result.hasImportedTimeRange)
+        assertEquals(15 * 60L, result.durationSeconds)
+    }
+
+    @Test fun `parseFile extracts untimestamped KML line string with synthetic timing`() {
+        val result = RouteFileParser.parseFile(
+            """
+            <kml xmlns="http://www.opengis.net/kml/2.2">
+              <Document>
+                <Placemark>
+                  <name>Manual route</name>
+                  <description>Imported path</description>
+                  <LineString>
+                    <coordinates>
+                      24.0000,59.0000,10.0
+                      24.0020,59.0010,22.0
+                      24.0040,59.0020,20.0
+                    </coordinates>
+                  </LineString>
+                </Placemark>
+              </Document>
+            </kml>
+            """.trimIndent().toByteArray(Charsets.UTF_8),
+            fileName = "route.kml",
+        )
+
+        assertEquals("Manual route", result.name)
+        assertFalse(result.hasRecordedTimestamps)
+        assertFalse(result.hasImportedTimeRange)
+        assertEquals(3, result.points.size)
+        assertTrue(result.distanceMeters > 0.0)
+    }
+
+    @Test fun `parse keeps every point of a very large route file`() {
+        val start = Instant.parse("2026-05-26T08:30:00Z")
+        val points = (0 until 10_000).joinToString(separator = "\n") { index ->
+            """
+            <trkpt lat="${59.0 + index * 0.00001}" lon="${24.0 + index * 0.00001}">
+              <time>${start.plusSeconds(index.toLong())}</time>
+            </trkpt>
+            """.trimIndent()
+        }
+        val result = RouteFileParser.parse(
+            """
+            <gpx version="1.1">
+              <trk><trkseg>
+                $points
+              </trkseg></trk>
+            </gpx>
+            """.trimIndent(),
+            fileName = "large.gpx",
+        )
+
+        // Health Connect's record size limit is met at write time, not by thinning on import.
+        assertEquals(10_000, result.points.size)
+        assertEquals(start.plusSeconds(9_999), result.points.last().time)
+    }
+
+    @Test fun `parse rejects GPX without two timestamped points`() {
+        val failure = runCatching {
+            RouteFileParser.parse(
+                """
+                <gpx version="1.1">
+                  <trk><trkseg><trkpt lat="59.0" lon="24.0" /></trkseg></trk>
+                </gpx>
+                """.trimIndent(),
+            )
+        }
+
+        assertTrue(failure.isFailure)
+    }
+
+    @Test fun `parseFile rejects oversized raw route file before parsing`() {
+        val failure = runCatching {
+            RouteFileParser.parseFile(ByteArray(MaxRouteFileBytes + 1), fileName = "large.gpx")
+        }
+
+        assertTrue(failure.isFailure)
+        assertEquals("Activity file is too large.", failure.exceptionOrNull()?.message)
+    }
+
+    @Test fun `parseFile rejects oversized KMZ route entry before XML parsing`() {
+        val failure = runCatching {
+            RouteFileParser.parseFile(oversizedKmzBytes(), fileName = "large.kmz")
+        }
+
+        assertTrue(failure.isFailure)
+        assertEquals("KMZ route entry is too large.", failure.exceptionOrNull()?.message)
+    }
+
+    private fun kmzBytes(kmlText: String): ByteArray {
+        val output = ByteArrayOutputStream()
+        ZipOutputStream(output).use { zip ->
+            zip.putNextEntry(ZipEntry("doc.kml"))
+            zip.write(kmlText.toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+        }
+        return output.toByteArray()
+    }
+
+    private fun oversizedKmzBytes(): ByteArray {
+        val output = ByteArrayOutputStream()
+        val chunk = ByteArray(8 * 1024) { 'a'.code.toByte() }
+        var remaining = MaxKmzRouteEntryBytes + 1
+        ZipOutputStream(output).use { zip ->
+            zip.putNextEntry(ZipEntry("doc.kml"))
+            while (remaining > 0) {
+                val size = minOf(remaining, chunk.size)
+                zip.write(chunk, 0, size)
+                remaining -= size
+            }
+            zip.closeEntry()
+        }
+        return output.toByteArray()
+    }
+}

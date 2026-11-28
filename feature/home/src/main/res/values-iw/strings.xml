@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_section_watches">שעונים</string>
+    <string name="home_section_scale">משקל</string>
+    <string name="home_section_app">אפליקציה</string>
+    <string name="home_settings">הגדרות</string>
+    <string name="home_settings_body">פרופיל הגוף, גישה להתראות, אודות</string>
+    <string name="home_detail_placeholder">יש לבחור מכשיר כדי לראות אותו כאן.</string>
+</resources>

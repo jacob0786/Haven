@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_watch_wearos_bt_not_paired">Seotud Wear OS kella ei leitud</string>
+    <string name="settings_watch_wearos_app_running">Haveni Wear OS rakendus töötab kellas</string>
+    <string name="settings_watch_wearos_app_no_answer">Vastust pole: kell on välja lülitatud, levist väljas või Haveni rakendus pole kellas paigaldatud või ei tööta.</string>
+    <string name="settings_watch_wearos_status_pending">Ootame, et lubaksid selle telefoni kellas. Ava kellas Haven ja puuduta Luba.</string>
+    <string name="settings_watch_wearos_status_unauthorized_mismatch">Kell keeldus sellest telefonist: selle võti ei klapi. Ava kellas Haven, unusta see telefon ja kontrolli uuesti.</string>
+    <string name="settings_watch_wearos_status_unauthorized_blocked">See telefon on kellas blokeeritud. Ava kellas Haven ja eemalda blokeering.</string>
+    <string name="settings_watch_wearos_status_update_watch">Kella Haveni rakendus on sellest vanem. Uuenda kella rakendust.</string>
+    <string name="settings_watch_wearos_status_update_phone">Kella Haveni rakendus on sellest uuem. Uuenda Havenit telefonis.</string>
+    <string name="settings_watch_wearos_status_protocol">Kell vastas midagi, mida Haven ei suutnud lugeda. Uuenda mõlemat rakendust ja proovi uuesti.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="action_back">חזרה</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">הגדרות</string>
+    <string name="app_name">Haven</string>
+    <string name="action_close">סגירה</string>
+    <string name="unit_bpm">פעימות לדקה</string>
+    <string name="privacy_policy_body_2">האפליקציה הזו לא מעלה את נתוני הבריאות שלך לשירות ענן, לא כוללת פרסומות ולא משתפת נתונים עם צדדים שלישיים.</string>
+    <string name="privacy_policy_body_3">\u200FHaven אינו מכשיר רפואי, ואינו מאבחן, מטפל, מרפא או מונע מחלה או מצב רפואי כלשהם. הוא אינו תחליף לייעוץ רפואי, לאבחון או לטיפול מאיש מקצוע מוסמך בתחום הבריאות.</string>
+    <string name="screen_watch_notifications">התראות בשעון</string>
+    <string name="settings_watch_point_title">שליחת נקודה</string>
+    <string name="settings_watch_point_alias_label">שליחה לשעון</string>
+
+    <string name="health_data_intro">אפליקציית Haven כותבת ל-Health Connect את מה שהקליט מכשיר שהתאמת, וקוראת רק את מה שסנכרון צריך. כל סוג נתונים דורש את ההרשאה שלך, ואפשר לבטל אותה ב-Health Connect בכל עת.</string>
+</resources>

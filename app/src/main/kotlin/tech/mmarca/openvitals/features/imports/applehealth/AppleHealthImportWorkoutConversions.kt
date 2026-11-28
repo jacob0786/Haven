@@ -1,0 +1,178 @@
+package tech.mmarca.openvitals.features.imports.applehealth
+
+import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseRoute
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.units.kilocalories
+import androidx.health.connect.client.units.meters
+import java.time.Duration
+import kotlin.math.roundToLong
+import tech.mmarca.healthcalculations.geo.haversineMeters
+
+internal fun AppleHealthImportConverter.convertWorkouts(
+    workouts: List<AppleWorkout>,
+    overlapCandidates: List<AppleWorkoutOverlapCandidate>,
+    overlapCandidateLimitReached: Boolean = false,
+): List<ConvertedAppleRecord> =
+    workouts.flatMap { workout ->
+        val start = workout.startDate ?: return@flatMap emptyList<ConvertedAppleRecord>().also {
+            invalid(workout.workoutActivityType, "Workout is missing startDate.")
+        }
+        val end = workout.endDate ?: return@flatMap emptyList<ConvertedAppleRecord>().also {
+            invalid(workout.workoutActivityType, "Workout is missing endDate.")
+        }
+        val interval = interval(start, end)
+        if (reportUnavailableWorkoutRoutes && workout.unavailableRoutePaths.isNotEmpty()) {
+            // The route file names carry the date and the source a person's name, so the report says neither.
+            skipped(
+                appleType = workout.workoutActivityType,
+                reasonCode = "workout_route_unavailable",
+                detail = "The workout refers to a route file that is not in the export. " +
+                    "Import its route separately if route geometry is needed.",
+            )
+            recordWorkoutWithoutRoute(
+                AppleWorkoutWithoutRoute(workout.workoutActivityType, interval.start.instant, interval.end.instant),
+            )
+        }
+        val fingerprint = buildStableClientRecordId("workout", workout.stableParts())
+        val exerciseRoute = workout.toSynthesizedExerciseRoute(interval)
+        if (workout.routes.isNotEmpty() && exerciseRoute == null) {
+            skipped(
+                appleType = workout.workoutActivityType,
+                reasonCode = "route_skipped",
+                detail = "Workout route file did not contain enough valid geometry points.",
+            )
+        }
+        val session = ExerciseSessionRecord(
+            startTime = interval.start.instant,
+            startZoneOffset = interval.start.offset,
+            endTime = interval.end.instant,
+            endZoneOffset = interval.end.offset,
+            metadata = appleMetadata("ExerciseSessionRecord", fingerprint),
+            exerciseType = workout.workoutActivityType.toExerciseType(),
+            title = workout.workoutActivityType.removePrefix("HKWorkoutActivityType").ifBlank { "Apple Health workout" },
+            exerciseRoute = exerciseRoute,
+        )
+        val convertedSession = ConvertedAppleRecord(
+            appleType = workout.workoutActivityType,
+            targetType = "ExerciseSessionRecord",
+            fingerprint = fingerprint,
+            recordType = ExerciseSessionRecord::class,
+            record = session,
+            sourceTimeRange = AppleImportTimeRange(interval.start.instant, interval.end.instant),
+            unit = workout.durationUnit,
+        )
+        buildList {
+            add(convertedSession)
+            markConverted(workout.workoutActivityType)
+            if (!overlapCandidateLimitReached && !overlapCandidates.hasOverlapping(workout, AppleDistanceTypes)) {
+                workout.totalDistance
+                    ?.toMeters(workout.totalDistanceUnit)
+                    ?.takeIf { it > 0.0 }
+                    ?.let { meters ->
+                        val distanceFingerprint = buildStableClientRecordId("workout_distance", workout.stableParts() + "|distance")
+                        val distanceRecord = ConvertedAppleRecord(
+                            appleType = workout.workoutActivityType,
+                            targetType = "DistanceRecord",
+                            fingerprint = distanceFingerprint,
+                            recordType = DistanceRecord::class,
+                            record = DistanceRecord(
+                                startTime = interval.start.instant,
+                                startZoneOffset = interval.start.offset,
+                                endTime = interval.end.instant,
+                                endZoneOffset = interval.end.offset,
+                                distance = meters.meters,
+                                metadata = appleMetadata("DistanceRecord", distanceFingerprint),
+                            ),
+                            sourceTimeRange = AppleImportTimeRange(interval.start.instant, interval.end.instant),
+                            unit = workout.totalDistanceUnit,
+                        )
+                        add(distanceRecord)
+                        markConverted(workout.workoutActivityType)
+                    }
+            }
+            if (!overlapCandidateLimitReached && !overlapCandidates.hasOverlapping(workout, setOf(AppleActiveEnergyBurned))) {
+                workout.totalEnergyBurned
+                    ?.toKilocalories(workout.totalEnergyBurnedUnit)
+                    ?.takeIf { it > 0.0 }
+                    ?.let { kcal ->
+                        val energyFingerprint = buildStableClientRecordId("workout_active_calories", workout.stableParts() + "|energy")
+                        val energyRecord = ConvertedAppleRecord(
+                            appleType = workout.workoutActivityType,
+                            targetType = "ActiveCaloriesBurnedRecord",
+                            fingerprint = energyFingerprint,
+                            recordType = ActiveCaloriesBurnedRecord::class,
+                            record = ActiveCaloriesBurnedRecord(
+                                startTime = interval.start.instant,
+                                startZoneOffset = interval.start.offset,
+                                endTime = interval.end.instant,
+                                endZoneOffset = interval.end.offset,
+                                energy = kcal.kilocalories,
+                                metadata = appleMetadata("ActiveCaloriesBurnedRecord", energyFingerprint),
+                            ),
+                            sourceTimeRange = AppleImportTimeRange(interval.start.instant, interval.end.instant),
+                            unit = workout.totalEnergyBurnedUnit,
+                        )
+                        add(energyRecord)
+                        markConverted(workout.workoutActivityType)
+                    }
+            }
+        }
+    }
+
+private fun AppleWorkout.toSynthesizedExerciseRoute(interval: AppleInterval): ExerciseRoute? {
+    // Routes are deduplicated by path at parse time.
+    val points = routes
+        .flatMap { it.points }
+        .filter { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
+    if (points.size < MinWorkoutRoutePoints) return null
+
+    val cumulativeDistances = points.runningRouteDistances()
+    val totalDistanceMeters = cumulativeDistances.lastOrNull() ?: 0.0
+    // Millisecond offsets: Health Connect stores route times at millisecond precision,
+    // and a collapsed timestamp violates the strictly-increasing rule.
+    val durationMillis = Duration.between(interval.start.instant, interval.end.instant)
+        .toMillis()
+        .coerceAtLeast(points.size.toLong() + 1L)
+    val lastOffsetMillis = (durationMillis - 1L).coerceAtLeast(points.lastIndex.toLong())
+    var previousOffsetMillis = -1L
+
+    val locations = points.mapIndexed { index, point ->
+        val progress = if (totalDistanceMeters > 0.0) {
+            cumulativeDistances[index] / totalDistanceMeters
+        } else {
+            index.toDouble() / points.lastIndex.toDouble()
+        }
+        val requestedOffset = (lastOffsetMillis * progress).roundToLong()
+        val minOffset = previousOffsetMillis + 1L
+        val maxOffset = lastOffsetMillis - (points.lastIndex - index)
+        val offset = requestedOffset.coerceIn(minOffset, maxOffset)
+        previousOffsetMillis = offset
+        ExerciseRoute.Location(
+            time = interval.start.instant.plusMillis(offset),
+            latitude = point.latitude,
+            longitude = point.longitude,
+            horizontalAccuracy = point.horizontalAccuracyMeters?.meters,
+            verticalAccuracy = point.verticalAccuracyMeters?.meters,
+            altitude = point.altitudeMeters?.meters,
+        )
+    }
+
+    return ExerciseRoute(locations)
+}
+
+private fun List<AppleWorkoutRoutePoint>.runningRouteDistances(): List<Double> {
+    var distance = 0.0
+    return mapIndexed { index, point ->
+        if (index > 0) {
+            distance += this[index - 1].distanceMetersTo(point)
+        }
+        distance
+    }
+}
+
+private fun AppleWorkoutRoutePoint.distanceMetersTo(other: AppleWorkoutRoutePoint): Double =
+    haversineMeters(latitude, longitude, other.latitude, other.longitude)
+
+private const val MinWorkoutRoutePoints = 2

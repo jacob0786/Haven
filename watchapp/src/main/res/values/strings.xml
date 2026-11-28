@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="action_back">Back</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">Settings</string>
+    <string name="app_name">Haven</string>
+    <string name="action_close">Close</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="privacy_policy_body_2">This app does not upload your health data to a cloud service, does not include ads, and does not share data with third parties.</string>
+    <string name="privacy_policy_body_3">Haven is not a medical device and does not diagnose, treat, cure, or prevent any disease or medical condition. It is not a substitute for medical advice, diagnosis, or treatment from a qualified healthcare professional.</string>
+    <string name="screen_watch_notifications">Watch notifications</string>
+    <string name="settings_watch_point_title">Send a point</string>
+    <string name="settings_watch_point_alias_label">Send to watch</string>
+    <!-- OpenLink: other apps that use OpenWatch (features/connectedapps) -->
+    <string name="health_data_intro">Haven writes to Health Connect what a device you paired recorded, and reads only what a sync needs. Each type needs your permission, and you can take it back in Health Connect at any time.</string>
+</resources>

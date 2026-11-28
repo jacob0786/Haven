@@ -1,0 +1,161 @@
+package tech.mmarca.openvitals.features.caffeine
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
+import java.time.Instant
+import kotlin.math.pow
+import org.junit.Rule
+import org.junit.Test
+import tech.mmarca.healthcalculations.model.CaffeineEntry
+import tech.mmarca.healthcalculations.model.CaffeineEntryInsight
+import tech.mmarca.healthcalculations.model.CaffeineInsights
+import tech.mmarca.healthcalculations.model.CaffeinePoint
+import tech.mmarca.healthcalculations.model.CaffeineSourceCategory
+import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
+import tech.mmarca.openvitals.core.presentation.UnitFormatter
+import tech.mmarca.openvitals.domain.preferences.UnitSystem
+import tech.mmarca.openvitals.testing.OpenVitalsVisualTestSurface
+import tech.mmarca.openvitals.testing.assertVisualRootMatchesGolden
+import tech.mmarca.openvitals.testing.goldenInstantAt
+
+/**
+ * [CaffeineCurveCard]: the sawtooth decay curve, the dashed sleep threshold and the per-drink
+ * markers. The fixture makes all three unmissable.
+ */
+class CaffeineCurveGoldenTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun aDayOfDrinking_sawtoothThresholdMarkers() {
+        val curve = (0..24 * 4).map { quarter ->
+            val at = goldenInstantAt(0).plusSeconds(quarter * 15L * 60L)
+            CaffeinePoint(time = at, valueMg = activeMg(at))
+        }
+
+        composeRule.setContent {
+            OpenVitalsVisualTestSurface(width = 360.dp, height = 340.dp) {
+                CaffeineCurveCard(
+                    insights = CaffeineInsights(
+                        currentMg = activeMg(goldenInstantAt(14, 30)),
+                        todayTotalMg = 270.0,
+                        sleepThresholdMg = THRESHOLD_MG,
+                        bedtimeMg = activeMg(goldenInstantAt(23)),
+                        curvePoints = curve,
+                        entryInsights = DOSES.mapIndexed { index, (at, mg) ->
+                            entryInsight(id = "dose_$index", at = at, mg = mg)
+                        },
+                    ),
+                    unitFormatter = FORMATTER,
+                    dateTimeFormatterProvider = DateTimeFormatterProvider(),
+                    onSelectEntry = {},
+                    modifier = CARD,
+                )
+            }
+        }
+
+        composeRule.assertVisualRootMatchesGolden("caffeine_curve_day", allowedDifferentPixelRatio = SmallFeatureTolerance)
+    }
+
+    @Test
+    fun aSingleDose_oneRiseOneLongDecay() {
+        // A light day where the curve never reaches the threshold, so the dashed line sits above the trace.
+        val at = goldenInstantAt(8)
+        val curve = (0..24 * 4).map { quarter ->
+            val time = goldenInstantAt(0).plusSeconds(quarter * 15L * 60L)
+            CaffeinePoint(time = time, valueMg = decayed(mg = 40.0, from = at, to = time))
+        }
+
+        composeRule.setContent {
+            OpenVitalsVisualTestSurface(width = 360.dp, height = 340.dp) {
+                CaffeineCurveCard(
+                    insights = CaffeineInsights(
+                        currentMg = 18.0,
+                        todayTotalMg = 40.0,
+                        sleepThresholdMg = THRESHOLD_MG,
+                        curvePoints = curve,
+                        entryInsights = listOf(entryInsight(id = "dose_0", at = at, mg = 40.0)),
+                    ),
+                    unitFormatter = FORMATTER,
+                    dateTimeFormatterProvider = DateTimeFormatterProvider(),
+                    onSelectEntry = {},
+                    modifier = CARD,
+                )
+            }
+        }
+
+        composeRule.assertVisualRootMatchesGolden("caffeine_curve_single_dose", allowedDifferentPixelRatio = SmallFeatureTolerance)
+    }
+
+    @Test
+    fun aDayWithNothingInIt() {
+        // Fewer than two points and the card shows the empty state instead of a line.
+        composeRule.setContent {
+            OpenVitalsVisualTestSurface(width = 360.dp, height = 300.dp) {
+                CaffeineCurveCard(
+                    insights = CaffeineInsights(sleepThresholdMg = THRESHOLD_MG),
+                    unitFormatter = FORMATTER,
+                    dateTimeFormatterProvider = DateTimeFormatterProvider(),
+                    onSelectEntry = {},
+                    modifier = CARD,
+                )
+            }
+        }
+
+        composeRule.assertVisualRootMatchesGolden("caffeine_curve_empty")
+    }
+
+    private companion object {
+        /** Tighter than the 0.5% default, which would pass without the ~236-pixel threshold line. */
+        const val SmallFeatureTolerance = 0.0005
+
+        val FORMATTER = UnitFormatter(unitSystemProvider = { UnitSystem.METRIC })
+        val CARD: Modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+
+        /** Caffeine's half-life, which is what makes the curve a decay rather than a line. */
+        const val HALF_LIFE_HOURS = 5.0
+
+        /** The default, and the day deliberately crosses it. */
+        const val THRESHOLD_MG = 50
+
+        /** Four doses spaced so their decays overlap. */
+        val DOSES = listOf(
+            goldenInstantAt(7, 30) to 95.0,
+            goldenInstantAt(10, 15) to 65.0,
+            goldenInstantAt(14, 0) to 80.0,
+            goldenInstantAt(17, 30) to 30.0,
+        )
+
+        fun decayed(mg: Double, from: Instant, to: Instant): Double {
+            if (to.isBefore(from)) return 0.0
+            val hours = (to.toEpochMilli() - from.toEpochMilli()) / 3_600_000.0
+            return mg * 0.5.pow(hours / HALF_LIFE_HOURS)
+        }
+
+        /** Active mg at [time]: every dose already taken, each halved every five hours. */
+        fun activeMg(time: Instant): Double =
+            DOSES.sumOf { (at, mg) -> decayed(mg = mg, from = at, to = time) }
+
+        fun entryInsight(id: String, at: Instant, mg: Double): CaffeineEntryInsight =
+            CaffeineEntryInsight(
+                entry = CaffeineEntry(
+                    id = id,
+                    startTime = at,
+                    endTime = at,
+                    caffeineMg = mg,
+                    name = "Coffee",
+                    source = "openvitals",
+                    mealType = 0,
+                    isOwnEntry = true,
+                ),
+                currentContributionMg = mg,
+                inferredCategory = CaffeineSourceCategory.COFFEE,
+            )
+    }
+}

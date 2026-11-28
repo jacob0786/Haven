@@ -1,0 +1,119 @@
+package tech.mmarca.openvitals.features.mindfulness
+
+import tech.mmarca.openvitals.core.period.PeriodLoadQuery
+import tech.mmarca.openvitals.core.period.displayPeriodFor
+import tech.mmarca.healthcalculations.insights.BaselineValue
+import tech.mmarca.healthcalculations.insights.CrossMetricValue
+import tech.mmarca.healthcalculations.insights.DailyGoalValue
+import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
+import tech.mmarca.healthcalculations.insights.crossMetricInsight
+import tech.mmarca.healthcalculations.insights.dailyGoalProgress
+import tech.mmarca.healthcalculations.insights.periodComparison
+import tech.mmarca.healthcalculations.insights.personalBaselineInsight
+import tech.mmarca.openvitals.domain.model.MindfulnessSession
+import tech.mmarca.openvitals.domain.model.minutesByStartDate
+import tech.mmarca.healthcalculations.model.SleepData
+import tech.mmarca.healthcalculations.model.dailySleepSummary
+import tech.mmarca.healthcalculations.preferences.SleepWindow
+import java.time.ZoneId
+
+object MindfulnessPresentationMapper {
+
+    private val goalKey = MetricDailyGoalKey.MINDFULNESS_MINUTES
+
+    fun build(
+        query: PeriodLoadQuery,
+        dailyGoalMinutes: Double,
+        sleepWindow: SleepWindow,
+        sessions: List<MindfulnessSession>,
+        previousSessions: List<MindfulnessSession>,
+        baselineSessions: List<MindfulnessSession>,
+        crossSleepSessions: List<SleepData>,
+    ): MindfulnessDisplayState {
+        val selectedPeriod = displayPeriodFor(
+            range = query.range,
+            anchorDate = query.selectedDate,
+            weekPeriodMode = query.weekPeriodMode,
+        )
+        val dailyMinutes = mindfulnessDailyMinutes(sessions)
+        val summary = sessions.summary()
+        val previousTotalMs = previousSessions.sumOf { it.durationMs.coerceAtLeast(0L) }
+        val baselineValues = mindfulnessDailyMinutes(baselineSessions)
+            .map { BaselineValue(it.date, it.minutes) }
+        val goalProgress = dailyGoalProgress(
+            values = dailyMinutes.map { DailyGoalValue(it.date, it.minutes) },
+            period = selectedPeriod,
+            target = dailyGoalMinutes,
+            direction = goalKey.direction,
+        )
+        val zone = ZoneId.systemDefault()
+        val trackedDates = sessions.map { it.startTime.atZone(zone).toLocalDate() }.distinct()
+
+        return MindfulnessDisplayState(
+            selectedPeriod = selectedPeriod,
+            hasData = sessions.isNotEmpty(),
+            summary = summary,
+            dailyMinutes = dailyMinutes,
+            goalProgress = goalProgress,
+            periodComparison = periodComparison(
+                currentValue = summary.totalMs.toDouble(),
+                previousValue = previousTotalMs.toDouble(),
+            ),
+            previousTotalMs = previousTotalMs,
+            baselineValues = baselineValues,
+            baselineInsight = personalBaselineInsight(
+                currentValue = dailyMinutes.map { it.minutes }.takeIf { it.isNotEmpty() }?.average() ?: 0.0,
+                values = baselineValues,
+                referenceDate = selectedPeriod.start.minusDays(1),
+            ),
+            crossMetricInsight = crossMetricInsight(
+                primaryValues = dailyMinutes.map { CrossMetricValue(it.date, it.minutes) },
+                secondaryValues = sleepDurationValues(
+                    sessions = crossSleepSessions,
+                    period = selectedPeriod,
+                    sleepWindow = sleepWindow,
+                ),
+            ),
+            trackedDates = trackedDates,
+            sampleCount = sessions.size,
+        )
+    }
+}
+
+private fun List<MindfulnessSession>.summary(): MindfulnessPeriodSummary {
+    val totalMs = sumOf { it.durationMs.coerceAtLeast(0L) }
+    val averageMs = takeIf { it.isNotEmpty() }?.let { totalMs / it.size } ?: 0L
+    val longestMs = maxOfOrNull { it.durationMs.coerceAtLeast(0L) } ?: 0L
+    return MindfulnessPeriodSummary(
+        totalMinutes = sumOf { it.durationMinutes },
+        totalMs = totalMs,
+        sessionCount = size,
+        averageDurationMs = averageMs,
+        longestSessionMs = longestMs,
+    )
+}
+
+private fun mindfulnessDailyMinutes(sessions: List<MindfulnessSession>): List<MindfulnessDayValue> =
+    sessions.minutesByStartDate(ZoneId.systemDefault())
+        .map { (date, minutes) -> MindfulnessDayValue(date = date, minutes = minutes) }
+
+private fun sleepDurationValues(
+    sessions: List<SleepData>,
+    period: tech.mmarca.healthcalculations.model.DatePeriod,
+    sleepWindow: SleepWindow,
+): List<CrossMetricValue> {
+    val zone = ZoneId.systemDefault()
+    return generateSequence(period.start) { current ->
+        current.plusDays(1).takeUnless { it.isAfter(period.end) }
+    }.map { date ->
+        CrossMetricValue(
+            date = date,
+            value = dailySleepSummary(
+                sessions = sessions,
+                selectedDate = date,
+                sleepWindow = sleepWindow,
+                zone = zone,
+            )?.durationHours ?: 0.0,
+        )
+    }.toList()
+}

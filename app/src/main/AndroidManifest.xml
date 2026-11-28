@@ -1,0 +1,727 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Health Connect permissions - Phase 1 -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.WRITE_SLEEP" />
+    <!-- Manual-only Health Connect permission; Android ignores standard request-dialog attempts. -->
+    <uses-permission android:name="android.permission.health.READ_EXERCISE_ROUTES" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" />
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
+    <uses-permission android:name="android.permission.health.WRITE_ELEVATION_GAINED" />
+    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED" />
+
+    <!-- Health Connect permissions - Phase 2 -->
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE_VARIABILITY" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_HEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_HEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.WRITE_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.READ_LEAN_BODY_MASS" />
+    <uses-permission android:name="android.permission.health.WRITE_LEAN_BODY_MASS" />
+    <uses-permission android:name="android.permission.health.READ_BASAL_METABOLIC_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_BASAL_METABOLIC_RATE" />
+    <uses-permission android:name="android.permission.health.READ_BONE_MASS" />
+    <uses-permission android:name="android.permission.health.WRITE_BONE_MASS" />
+    <uses-permission android:name="android.permission.health.READ_BODY_WATER_MASS" />
+    <uses-permission android:name="android.permission.health.WRITE_BODY_WATER_MASS" />
+    <uses-permission android:name="android.permission.health.READ_FLOORS_CLIMBED" />
+    <uses-permission android:name="android.permission.health.WRITE_FLOORS_CLIMBED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_ELEVATION_GAINED" />
+    <uses-permission android:name="android.permission.health.READ_WHEELCHAIR_PUSHES" />
+    <uses-permission android:name="android.permission.health.WRITE_WHEELCHAIR_PUSHES" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_SPEED" />
+    <uses-permission android:name="android.permission.health.WRITE_SPEED" />
+    <uses-permission android:name="android.permission.health.READ_POWER" />
+    <uses-permission android:name="android.permission.health.WRITE_POWER" />
+    <uses-permission android:name="android.permission.health.READ_STEPS_CADENCE" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS_CADENCE" />
+    <uses-permission android:name="android.permission.health.READ_CYCLING_PEDALING_CADENCE" />
+    <uses-permission android:name="android.permission.health.WRITE_CYCLING_PEDALING_CADENCE" />
+    <uses-permission android:name="android.permission.health.READ_PLANNED_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_PLANNED_EXERCISE" />
+    <uses-permission android:name="android.permission.health.READ_HYDRATION" />
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" />
+    <uses-permission android:name="android.permission.health.READ_NUTRITION" />
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.READ_MINDFULNESS" />
+    <uses-permission android:name="android.permission.health.WRITE_MINDFULNESS" />
+
+    <!-- Health Connect permissions - Phase 3 (requested from Vitals) -->
+    <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE" />
+    <uses-permission android:name="android.permission.health.WRITE_BLOOD_PRESSURE" />
+    <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
+    <uses-permission android:name="android.permission.health.WRITE_OXYGEN_SATURATION" />
+    <uses-permission android:name="android.permission.health.READ_RESPIRATORY_RATE" />
+    <uses-permission android:name="android.permission.health.WRITE_RESPIRATORY_RATE" />
+    <uses-permission android:name="android.permission.health.READ_BODY_TEMPERATURE" />
+    <uses-permission android:name="android.permission.health.WRITE_BODY_TEMPERATURE" />
+    <uses-permission android:name="android.permission.health.READ_VO2_MAX" />
+    <uses-permission android:name="android.permission.health.WRITE_VO2_MAX" />
+    <uses-permission android:name="android.permission.health.READ_BLOOD_GLUCOSE" />
+    <uses-permission android:name="android.permission.health.WRITE_BLOOD_GLUCOSE" />
+    <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE" />
+
+    <!-- Health Connect permissions - Phase 4 (cycle tracking opt-in) -->
+    <uses-permission android:name="android.permission.health.READ_MENSTRUATION" />
+    <uses-permission android:name="android.permission.health.WRITE_MENSTRUATION" />
+    <uses-permission android:name="android.permission.health.READ_OVULATION_TEST" />
+    <uses-permission android:name="android.permission.health.WRITE_OVULATION_TEST" />
+    <uses-permission android:name="android.permission.health.READ_CERVICAL_MUCUS" />
+    <uses-permission android:name="android.permission.health.WRITE_CERVICAL_MUCUS" />
+    <uses-permission android:name="android.permission.health.READ_BASAL_BODY_TEMPERATURE" />
+    <uses-permission android:name="android.permission.health.WRITE_BASAL_BODY_TEMPERATURE" />
+    <uses-permission android:name="android.permission.health.READ_INTERMENSTRUAL_BLEEDING" />
+    <uses-permission android:name="android.permission.health.WRITE_INTERMENSTRUAL_BLEEDING" />
+    <uses-permission android:name="android.permission.health.READ_SEXUAL_ACTIVITY" />
+    <uses-permission android:name="android.permission.health.WRITE_SEXUAL_ACTIVITY" />
+
+    <!-- Health Connect permissions - optional data access modes -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
+    <!-- Health Connect medical records (FHIR). Asked only inside the medical records area. -->
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_VACCINES" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_CONDITIONS" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_MEDICATIONS" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_LABORATORY_RESULTS" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_PROCEDURES" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_VISITS" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_VITAL_SIGNS" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_PREGNANCY" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_SOCIAL_HISTORY" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_PERSONAL_DETAILS" />
+    <uses-permission android:name="android.permission.health.READ_MEDICAL_DATA_PRACTITIONER_DETAILS" />
+    <uses-permission android:name="android.permission.health.WRITE_MEDICAL_DATA" />
+
+    <!-- Live activity recording permissions -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!--
+        Android 11 and older. Without these a scan, a GATT connect and the
+        bonded-device list throw SecurityException. Android 12 replaced them
+        with BLUETOOTH_SCAN and BLUETOOTH_CONNECT below.
+    -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!--
+        Phone-to-phone Health Connect sync (features/devicesync) reuses
+        BLUETOOTH_SCAN + BLUETOOTH_CONNECT above and additionally needs
+        BLUETOOTH_ADVERTISE (API 31+) for ACTION_REQUEST_DISCOVERABLE, so the
+        other phone can find this one. RFCOMM (Bluetooth Classic) is used
+        deliberately over Wi-Fi: any TCP/UDP socket on Android requires the
+        INTERNET permission, which this app never declares (see the offline-only
+        block below). Bluetooth keeps the transfer peer-to-peer with no network.
+    -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADVERTISE"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- An activity recording keeps the CPU awake while the screen is off. WorkManager already
+         merges this permission in; declaring it keeps the recorder from depending on that. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!--
+        The recording cues buzz: the rest bell, and the guided heart-rate
+        recovery transitions. Without this the vibrate call is dropped silently,
+        so a cue meant to be felt while the phone is in a pocket never arrives
+        and nothing reports it. Install-time permission, no prompt.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!--
+        Scans the QR code of a SMART Health Card in the medical records import.
+        Asked only when the user taps Scan. Frames are read on the phone and never
+        stored. A photo of the code can be picked instead, so no camera is needed.
+    -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- CoMaps' live-navigation provider is read-protected by a permission the
+         installed CoMaps FLAVOUR declares (`${applicationId}.permission.…`), so
+         every flavour's name must be declared here or the runtime request for
+         it is denied without ever showing the user a prompt. Debug-flavour
+         names live in the debug manifest. -->
+    <uses-permission android:name="app.comaps.permission.READ_NAVIGATION_DATA" />
+    <uses-permission android:name="app.comaps.fdroid.permission.READ_NAVIGATION_DATA" />
+    <uses-permission android:name="app.comaps.google.permission.READ_NAVIGATION_DATA" />
+    <uses-permission android:name="app.comaps.huawei.permission.READ_NAVIGATION_DATA" />
+
+    <!--
+        The data sharing API (sharing/DataSharingProvider): one runtime permission
+        per group, so the user allows each kind of data on its own. The names carry
+        the application id, so debug and release builds install side by side.
+        Android's Allow dialog shows the label and the description.
+    -->
+    <permission
+        android:name="${applicationId}.permission.READ_ACTIVITY"
+        android:description="@string/data_sharing_permission_activity_description"
+        android:label="@string/data_sharing_permission_activity_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_WORKOUTS"
+        android:description="@string/data_sharing_permission_workouts_description"
+        android:label="@string/data_sharing_permission_workouts_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_ROUTES"
+        android:description="@string/data_sharing_permission_routes_description"
+        android:label="@string/data_sharing_permission_routes_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_SLEEP"
+        android:description="@string/data_sharing_permission_sleep_description"
+        android:label="@string/data_sharing_permission_sleep_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_HEART"
+        android:description="@string/data_sharing_permission_heart_description"
+        android:label="@string/data_sharing_permission_heart_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_VITALS"
+        android:description="@string/data_sharing_permission_vitals_description"
+        android:label="@string/data_sharing_permission_vitals_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_BODY"
+        android:description="@string/data_sharing_permission_body_description"
+        android:label="@string/data_sharing_permission_body_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_NUTRITION"
+        android:description="@string/data_sharing_permission_nutrition_description"
+        android:label="@string/data_sharing_permission_nutrition_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_RECOVERY"
+        android:description="@string/data_sharing_permission_recovery_description"
+        android:label="@string/data_sharing_permission_recovery_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_CYCLE"
+        android:description="@string/data_sharing_permission_cycle_description"
+        android:label="@string/data_sharing_permission_cycle_label"
+        android:protectionLevel="dangerous" />
+    <permission
+        android:name="${applicationId}.permission.READ_SEXUAL_ACTIVITY"
+        android:description="@string/data_sharing_permission_sexual_activity_description"
+        android:label="@string/data_sharing_permission_sexual_activity_label"
+        android:protectionLevel="dangerous" />
+    <!-- The provider refuses writes in code; this also stops them before they reach it. -->
+    <permission
+        android:name="${applicationId}.permission.WRITE_DATA"
+        android:protectionLevel="signature" />
+
+    <!-- OpenVitals is offline-only. Do not inherit network permissions from dependencies. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_WIFI_STATE"
+        tools:node="remove" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        tools:node="remove" />
+
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.accelerometer"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.proximity"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.sensor.stepdetector"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+
+    <!-- Query for Health Connect package (needed on Android 11+) -->
+    <!--
+        OpenLink: OpenVitals binds OpenWatch's control service for the paired watches, the body
+        profile and a watch's live heart rate during a recording. The debug permission is for
+        a debug build of OpenWatch.
+    -->
+    <uses-permission android:name="tech.mmarca.openwatch.permission.OPENLINK" />
+    <uses-permission android:name="tech.mmarca.openwatch.debug.permission.OPENLINK" />
+
+    <queries>
+        <!-- OpenWatch, the OpenLink host. -->
+        <package android:name="tech.mmarca.openwatch" />
+        <package android:name="tech.mmarca.openwatch.debug" />
+        <package android:name="com.google.android.apps.healthdata" />
+        <package android:name="com.android.vending" />
+        <!-- CoMaps live-navigation provider. From Android 11 a package we do
+             not declare here is invisible: resolveContentProvider() returns
+             null and getPackageInfo() throws, so CoMaps would look uninstalled
+             even when it is running. Both the packages and the authorities are
+             needed: the authority resolve is what tells a CoMaps build that
+             HAS the provider from one that does not. -->
+        <package android:name="app.comaps" />
+        <package android:name="app.comaps.fdroid" />
+        <package android:name="app.comaps.google" />
+        <package android:name="app.comaps.huawei" />
+        <package android:name="app.comaps.test" />
+        <package android:name="app.comaps.debug" />
+        <package android:name="app.comaps.fdroid.debug" />
+        <package android:name="app.comaps.google.debug" />
+        <package android:name="app.comaps.huawei.debug" />
+        <provider android:authorities="app.comaps.provider.navigation" />
+        <provider android:authorities="app.comaps.fdroid.provider.navigation" />
+        <provider android:authorities="app.comaps.google.provider.navigation" />
+        <provider android:authorities="app.comaps.huawei.provider.navigation" />
+        <provider android:authorities="app.comaps.test.provider.navigation" />
+        <provider android:authorities="app.comaps.debug.provider.navigation" />
+        <provider android:authorities="app.comaps.fdroid.debug.provider.navigation" />
+        <provider android:authorities="app.comaps.google.debug.provider.navigation" />
+        <provider android:authorities="app.comaps.huawei.debug.provider.navigation" />
+        <intent>
+            <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+        </intent>
+        <intent>
+            <action android:name="android.health.connect.action.MANAGE_HEALTH_PERMISSIONS" />
+        </intent>
+        <intent>
+            <action android:name="android.health.connect.action.HEALTH_HOME_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="androidx.health.ACTION_HEALTH_CONNECT_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.health.connect.action.MANAGE_HEALTH_DATA" />
+        </intent>
+        <intent>
+            <action android:name="androidx.health.ACTION_MANAGE_HEALTH_DATA" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+    </queries>
+
+    <!-- largeHeap: headroom for the phone-to-phone sync of data-dense datasets.
+         The sync path streams and should stay within a normal heap; this is the
+         safety margin for devices whose default cap is small, not a license to
+         hold whole datasets in memory. -->
+    <!-- Haven: fingerprint/face/PIN prompt for opening Haven 1's encrypted data. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:name=".OpenVitalsApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.OpenVitals">
+
+        <!-- Haven: camera pulse check. -->
+        <activity
+            android:name="app.haven.health.ui.PulseCheckActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpenVitals" />
+
+        <!-- Haven 1.x's persisted step job; this stub cancels it after the update. -->
+        <service
+            android:name="app.haven.health.sync.StepJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.OpenVitals">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="content" />
+                <data android:mimeType="application/gpx" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/vnd.google-earth.kml+xml" />
+                <data android:mimeType="application/vnd.google-earth.kmz" />
+                <data android:mimeType="application/vnd.google-earth.kmz+xml" />
+                <data android:mimeType="application/vnd.ant.fit" />
+                <data android:mimeType="application/vnd.garmin.fit" />
+                <data android:mimeType="application/fit" />
+                <data android:mimeType="application/x-fit" />
+                <data android:mimeType="application/vnd.garmin.tcx+xml" />
+                <data android:mimeType="application/tcx+xml" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern="/.*\\.gpx" />
+                <data android:pathPattern="/.*\\.GPX" />
+                <data android:pathPattern="/.*\\.kml" />
+                <data android:pathPattern="/.*\\.KML" />
+                <data android:pathPattern="/.*\\.kmz" />
+                <data android:pathPattern="/.*\\.KMZ" />
+                <data android:pathPattern="/.*\\.fit" />
+                <data android:pathPattern="/.*\\.FIT" />
+                <data android:pathPattern="/.*\\.tcx" />
+                <data android:pathPattern="/.*\\.TCX" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="application/gpx" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/vnd.google-earth.kml+xml" />
+                <data android:mimeType="application/vnd.google-earth.kmz" />
+                <data android:mimeType="application/vnd.google-earth.kmz+xml" />
+                <data android:mimeType="application/vnd.ant.fit" />
+                <data android:mimeType="application/vnd.garmin.fit" />
+                <data android:mimeType="application/fit" />
+                <data android:mimeType="application/x-fit" />
+                <data android:mimeType="application/vnd.garmin.tcx+xml" />
+                <data android:mimeType="application/tcx+xml" />
+            </intent-filter>
+        </activity>
+
+        <!-- Opened by Settings > Report an issue only. Android sends APP_ERROR to the
+             installing store, never to the app that crashed, so nothing outside the
+             app needs to reach it. -->
+        <activity
+            android:name=".core.diagnostics.CrashReportEmailActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@style/Theme.OpenVitals" />
+
+        <activity
+            android:name=".PermissionsRationaleActivity"
+            android:exported="true"
+            android:theme="@style/Theme.OpenVitals">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".features.homewidgets.HomeMetricWidgetConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.OpenVitals">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".features.homewidgets.HomeQuickBeverageWidgetConfigurationActivity"
+            android:exported="true"
+            android:theme="@style/Theme.OpenVitals">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".features.manualentry.activity.recording.ActivityRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="location|health|connectedDevice" />
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <!-- Inert keep-alive for a phone-to-phone sync transfer; the transfer
+             itself runs in-process (see DeviceSyncForegroundService). -->
+        <service
+            android:name=".features.devicesync.DeviceSyncForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <receiver
+            android:name=".features.hydration.reminders.HydrationReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".features.hydration.reminders.HydrationQuickAddReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".features.hydration.reminders.HydrationReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".features.mindfulness.reminders.MindfulnessReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".features.mindfulness.reminders.MindfulnessReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".features.cycle.reminders.CycleReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".features.cycle.reminders.CycleReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeMetricWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_metric_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeQuickBeverageWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_quick_beverage_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeQuickBeverageOneTapWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_quick_beverage_one_tap_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeDailyReadinessWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_daily_readiness_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeCycleWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_cycle_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeBodyEnergyWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_body_energy_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".features.homewidgets.HomeTodayVitalsWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/home_today_vitals_widget_info" />
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!--
+            The data sharing API. Exported so other apps can read it. Each group's
+            path needs that group's permission, and the provider checks again in
+            code. No provider-wide read permission: /groups and /metrics hold no
+            health data and stay open. Writes are refused.
+        -->
+        <provider
+            android:name=".sharing.DataSharingProvider"
+            android:authorities="${applicationId}.data"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:writePermission="${applicationId}.permission.WRITE_DATA">
+            <path-permission
+                android:pathPrefix="/activity"
+                android:readPermission="${applicationId}.permission.READ_ACTIVITY" />
+            <path-permission
+                android:pathPrefix="/workouts"
+                android:readPermission="${applicationId}.permission.READ_WORKOUTS" />
+            <path-permission
+                android:pathPrefix="/routes"
+                android:readPermission="${applicationId}.permission.READ_ROUTES" />
+            <path-permission
+                android:pathPrefix="/sleep"
+                android:readPermission="${applicationId}.permission.READ_SLEEP" />
+            <path-permission
+                android:pathPrefix="/heart"
+                android:readPermission="${applicationId}.permission.READ_HEART" />
+            <path-permission
+                android:pathPrefix="/vitals"
+                android:readPermission="${applicationId}.permission.READ_VITALS" />
+            <path-permission
+                android:pathPrefix="/body"
+                android:readPermission="${applicationId}.permission.READ_BODY" />
+            <path-permission
+                android:pathPrefix="/nutrition"
+                android:readPermission="${applicationId}.permission.READ_NUTRITION" />
+            <path-permission
+                android:pathPrefix="/recovery"
+                android:readPermission="${applicationId}.permission.READ_RECOVERY" />
+            <path-permission
+                android:pathPrefix="/cycle"
+                android:readPermission="${applicationId}.permission.READ_CYCLE" />
+            <path-permission
+                android:pathPrefix="/sexual_activity"
+                android:readPermission="${applicationId}.permission.READ_SEXUAL_ACTIVITY" />
+        </provider>
+
+        <activity-alias
+            android:name=".ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".PermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Lets another app open the sharing settings, for example when /groups says sharing is off. -->
+        <activity-alias
+            android:name=".ManageDataSharingActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="tech.mmarca.openvitals.action.MANAGE_DATA_SHARING" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name=".HealthConnectOnboardingActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpenVitals" />
+
+        <activity-alias
+            android:name=".OnboardingActivity"
+            android:exported="true"
+            android:targetActivity=".HealthConnectOnboardingActivity"
+            android:permission="com.google.android.apps.healthdata.permission.START_ONBOARDING">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_ONBOARDING" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".UAndAboveOnboardingActivity"
+            android:exported="true"
+            android:targetActivity=".HealthConnectOnboardingActivity"
+            android:permission="android.permission.health.START_ONBOARDING">
+            <intent-filter>
+                <action android:name="android.health.connect.action.SHOW_ONBOARDING" />
+            </intent-filter>
+        </activity-alias>
+    </application>
+
+</manifest>

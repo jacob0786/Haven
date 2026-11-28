@@ -1,0 +1,322 @@
+package tech.mmarca.openvitals.domain.model
+
+import java.time.Instant
+import java.time.LocalDate
+import tech.mmarca.healthcalculations.insights.BodyEnergyTimeline
+import tech.mmarca.healthcalculations.insights.SleepScoreEstimate
+import tech.mmarca.healthcalculations.model.CaloriesBurnedSource
+import tech.mmarca.healthcalculations.model.DashboardWeeklyCardioLoad
+import tech.mmarca.healthcalculations.model.DashboardWeeklyIntensityMinutes
+import tech.mmarca.healthcalculations.model.DaySignal
+import tech.mmarca.healthcalculations.model.DaySignals
+import tech.mmarca.healthcalculations.model.ExerciseData
+import tech.mmarca.healthcalculations.model.SleepData
+
+data class DashboardData(
+    val date: LocalDate,
+    val steps: Long = 0L,
+    val distanceMeters: Double = 0.0,
+    val caloriesKcal: Double = 0.0,
+    val activeCaloriesKcal: Double? = null,
+    val hydrationLiters: Double = 0.0,
+    val workout: ExerciseData? = null,
+    val workouts: List<ExerciseData> = emptyList(),
+    val sleep: SleepData? = null,
+    val sleepScore: SleepScoreEstimate = SleepScoreEstimate.NoData,
+    val weightKg: Double? = null,
+    val weightTime: Instant? = null,
+    val heightCm: Double? = null,
+    val heightTime: Instant? = null,
+    val bmi: Double? = null,
+    val ffmi: Double? = null,
+    val avgHeartRateBpm: Long = 0,
+    val heartRateSampleCount: Int = 0,
+    val heartRateSampleStartTime: Instant? = null,
+    val heartRateSampleEndTime: Instant? = null,
+    val restingHeartRateBpm: Long = 0,
+    val restingHeartRateBaselineBpm: Long? = null,
+    val hrvRmssdMs: Double? = null,
+    val hrvBaselineRmssdMs: Double? = null,
+    val hrvSampleCount: Int = 0,
+    val hrvSampleStartTime: Instant? = null,
+    val hrvSampleEndTime: Instant? = null,
+    val bodyFatPercent: Double = 0.0,
+    val leanMassKg: Double? = null,
+    val bmrKcal: Double? = null,
+    val boneMassKg: Double? = null,
+    val bodyWaterMassKg: Double? = null,
+    val caloriesInKcal: Double? = null,
+    val proteinGrams: Double? = null,
+    val carbsGrams: Double? = null,
+    val fatGrams: Double? = null,
+    val caffeineGrams: Double? = null,
+    /** Active caffeine right now. Decays across midnight. Today only. */
+    val activeCaffeineMg: Double? = null,
+    val latestSystolicMmHg: Int? = null,
+    val latestDiastolicMmHg: Int? = null,
+    val latestSpO2Percent: Double? = null,
+    val latestVo2Max: Double? = null,
+    val avgRespiratoryRate: Double? = null,
+    val latestBodyTemperatureCelsius: Double? = null,
+    val latestBloodGlucoseMillimolesPerLiter: Double? = null,
+    val latestSkinTemperatureDeltaCelsius: Double? = null,
+    val weeklyCardioLoad: DashboardWeeklyCardioLoad? = null,
+    val weeklyIntensityMinutes: DashboardWeeklyIntensityMinutes? = null,
+    val floorsClimbed: Int? = null,
+    val elevationGainedMeters: Double? = null,
+    val wheelchairPushes: Long? = null,
+    val mindfulnessMinutes: Int? = null,
+    val menstruationPeriodDays: Int? = null,
+    val ovulationTestCount: Int? = null,
+    val latestBasalBodyTemperatureCelsius: Double? = null,
+    /** The recorded cycle day, phase and estimate; null without the read permission or a loader that carries it. */
+    val cycleSummary: DashboardCycleSummary? = null,
+    val bodyEnergyTimeline: BodyEnergyTimeline? = null,
+    val missingPermissions: Set<String> = emptySet(),
+    val loadedMetrics: Set<DashboardMetric> = emptySet(),
+    /** Metrics with recent history even when the day is empty. An empty tile with history holds its place. */
+    val recentHistoryMetrics: Set<DashboardMetric> = emptySet(),
+    /**
+     * The metrics the provider can serve at all; the rest have no tile.
+     * Null means not established yet, and everything is treated as
+     * supported. An empty set means the device serves nothing.
+     */
+    val supportedMetrics: Set<DashboardMetric>? = null,
+    val metricSourcePackages: Map<DashboardMetric, String> = emptyMap(),
+    val caloriesKcalSource: CaloriesBurnedSource = if (caloriesKcal > 0.0) {
+        CaloriesBurnedSource.RECORDED_TOTAL
+    } else {
+        CaloriesBurnedSource.NO_DATA
+    },
+)
+
+fun DashboardData.mergeLoaded(other: DashboardData): DashboardData =
+    copy(
+        steps = if (DashboardMetric.STEPS in other.loadedMetrics) other.steps else steps,
+        distanceMeters = if (DashboardMetric.DISTANCE in other.loadedMetrics) other.distanceMeters else distanceMeters,
+        caloriesKcal = if (DashboardMetric.CALORIES_OUT in other.loadedMetrics) other.caloriesKcal else caloriesKcal,
+        caloriesKcalSource = if (DashboardMetric.CALORIES_OUT in other.loadedMetrics) {
+            other.caloriesKcalSource
+        } else {
+            caloriesKcalSource
+        },
+        activeCaloriesKcal = if (DashboardMetric.ACTIVE_CALORIES in other.loadedMetrics) other.activeCaloriesKcal else activeCaloriesKcal,
+        hydrationLiters = if (DashboardMetric.HYDRATION in other.loadedMetrics) other.hydrationLiters else hydrationLiters,
+        workout = if (DashboardMetric.WORKOUT in other.loadedMetrics) other.workout else workout,
+        workouts = if (DashboardMetric.WORKOUT in other.loadedMetrics) other.workouts else workouts,
+        sleep = if (DashboardMetric.SLEEP in other.loadedMetrics) other.sleep else sleep,
+        sleepScore = if (DashboardMetric.SLEEP in other.loadedMetrics) other.sleepScore else sleepScore,
+        weightKg = if (DashboardMetric.WEIGHT in other.loadedMetrics ||
+            DashboardMetric.BMI in other.loadedMetrics ||
+            DashboardMetric.FFMI in other.loadedMetrics
+        ) {
+            other.weightKg
+        } else {
+            weightKg
+        },
+        weightTime = if (DashboardMetric.WEIGHT in other.loadedMetrics ||
+            DashboardMetric.BMI in other.loadedMetrics ||
+            DashboardMetric.FFMI in other.loadedMetrics
+        ) {
+            other.weightTime
+        } else {
+            weightTime
+        },
+        heightCm = if (DashboardMetric.HEIGHT in other.loadedMetrics ||
+            DashboardMetric.BMI in other.loadedMetrics ||
+            DashboardMetric.FFMI in other.loadedMetrics
+        ) {
+            other.heightCm
+        } else {
+            heightCm
+        },
+        heightTime = if (DashboardMetric.HEIGHT in other.loadedMetrics ||
+            DashboardMetric.BMI in other.loadedMetrics ||
+            DashboardMetric.FFMI in other.loadedMetrics
+        ) {
+            other.heightTime
+        } else {
+            heightTime
+        },
+        bmi = if (DashboardMetric.BMI in other.loadedMetrics) other.bmi else bmi,
+        ffmi = if (DashboardMetric.FFMI in other.loadedMetrics) other.ffmi else ffmi,
+        avgHeartRateBpm = if (DashboardMetric.AVG_HEART_RATE in other.loadedMetrics) other.avgHeartRateBpm else avgHeartRateBpm,
+        heartRateSampleCount = if (DashboardMetric.AVG_HEART_RATE in other.loadedMetrics) {
+            other.heartRateSampleCount
+        } else {
+            heartRateSampleCount
+        },
+        heartRateSampleStartTime = if (DashboardMetric.AVG_HEART_RATE in other.loadedMetrics) {
+            other.heartRateSampleStartTime
+        } else {
+            heartRateSampleStartTime
+        },
+        heartRateSampleEndTime = if (DashboardMetric.AVG_HEART_RATE in other.loadedMetrics) {
+            other.heartRateSampleEndTime
+        } else {
+            heartRateSampleEndTime
+        },
+        restingHeartRateBpm = if (DashboardMetric.RESTING_HEART_RATE in other.loadedMetrics) {
+            other.restingHeartRateBpm
+        } else {
+            restingHeartRateBpm
+        },
+        restingHeartRateBaselineBpm = if (DashboardMetric.RESTING_HEART_RATE in other.loadedMetrics) {
+            other.restingHeartRateBaselineBpm
+        } else {
+            restingHeartRateBaselineBpm
+        },
+        hrvRmssdMs = if (DashboardMetric.HRV in other.loadedMetrics) other.hrvRmssdMs else hrvRmssdMs,
+        hrvBaselineRmssdMs = if (DashboardMetric.HRV in other.loadedMetrics) other.hrvBaselineRmssdMs else hrvBaselineRmssdMs,
+        hrvSampleCount = if (DashboardMetric.HRV in other.loadedMetrics) other.hrvSampleCount else hrvSampleCount,
+        hrvSampleStartTime = if (DashboardMetric.HRV in other.loadedMetrics) {
+            other.hrvSampleStartTime
+        } else {
+            hrvSampleStartTime
+        },
+        hrvSampleEndTime = if (DashboardMetric.HRV in other.loadedMetrics) {
+            other.hrvSampleEndTime
+        } else {
+            hrvSampleEndTime
+        },
+        bodyFatPercent = if (DashboardMetric.BODY_FAT in other.loadedMetrics ||
+            DashboardMetric.FFMI in other.loadedMetrics
+        ) {
+            other.bodyFatPercent
+        } else {
+            bodyFatPercent
+        },
+        leanMassKg = if (DashboardMetric.LEAN_MASS in other.loadedMetrics) other.leanMassKg else leanMassKg,
+        bmrKcal = if (DashboardMetric.BMR in other.loadedMetrics) other.bmrKcal else bmrKcal,
+        boneMassKg = if (DashboardMetric.BONE_MASS in other.loadedMetrics) other.boneMassKg else boneMassKg,
+        bodyWaterMassKg = if (DashboardMetric.BODY_WATER_MASS in other.loadedMetrics) {
+            other.bodyWaterMassKg
+        } else {
+            bodyWaterMassKg
+        },
+        caloriesInKcal = if (DashboardMetric.CALORIES_IN in other.loadedMetrics) other.caloriesInKcal else caloriesInKcal,
+        proteinGrams = if (DashboardMetric.PROTEIN in other.loadedMetrics) other.proteinGrams else proteinGrams,
+        carbsGrams = if (DashboardMetric.CARBS in other.loadedMetrics) other.carbsGrams else carbsGrams,
+        fatGrams = if (DashboardMetric.FAT in other.loadedMetrics) other.fatGrams else fatGrams,
+        caffeineGrams = if (DashboardMetric.CAFFEINE in other.loadedMetrics) other.caffeineGrams else caffeineGrams,
+        activeCaffeineMg = if (DashboardMetric.CAFFEINE in other.loadedMetrics) other.activeCaffeineMg else activeCaffeineMg,
+        latestSystolicMmHg = if (DashboardMetric.BLOOD_PRESSURE in other.loadedMetrics) {
+            other.latestSystolicMmHg
+        } else {
+            latestSystolicMmHg
+        },
+        latestDiastolicMmHg = if (DashboardMetric.BLOOD_PRESSURE in other.loadedMetrics) {
+            other.latestDiastolicMmHg
+        } else {
+            latestDiastolicMmHg
+        },
+        latestSpO2Percent = if (DashboardMetric.SPO2 in other.loadedMetrics) other.latestSpO2Percent else latestSpO2Percent,
+        latestVo2Max = if (DashboardMetric.VO2_MAX in other.loadedMetrics) other.latestVo2Max else latestVo2Max,
+        avgRespiratoryRate = if (DashboardMetric.RESPIRATORY_RATE in other.loadedMetrics) {
+            other.avgRespiratoryRate
+        } else {
+            avgRespiratoryRate
+        },
+        latestBodyTemperatureCelsius = if (DashboardMetric.BODY_TEMPERATURE in other.loadedMetrics) {
+            other.latestBodyTemperatureCelsius
+        } else {
+            latestBodyTemperatureCelsius
+        },
+        latestBloodGlucoseMillimolesPerLiter = if (DashboardMetric.BLOOD_GLUCOSE in other.loadedMetrics) {
+            other.latestBloodGlucoseMillimolesPerLiter
+        } else {
+            latestBloodGlucoseMillimolesPerLiter
+        },
+        latestSkinTemperatureDeltaCelsius = if (DashboardMetric.SKIN_TEMPERATURE in other.loadedMetrics) {
+            other.latestSkinTemperatureDeltaCelsius
+        } else {
+            latestSkinTemperatureDeltaCelsius
+        },
+        weeklyCardioLoad = if (DashboardMetric.WEEKLY_CARDIO_LOAD in other.loadedMetrics) {
+            other.weeklyCardioLoad
+        } else {
+            weeklyCardioLoad
+        },
+        weeklyIntensityMinutes = if (DashboardMetric.INTENSITY_MINUTES in other.loadedMetrics) {
+            other.weeklyIntensityMinutes
+        } else {
+            weeklyIntensityMinutes
+        },
+        floorsClimbed = if (DashboardMetric.FLOORS in other.loadedMetrics) other.floorsClimbed else floorsClimbed,
+        elevationGainedMeters = if (DashboardMetric.ELEVATION in other.loadedMetrics) {
+            other.elevationGainedMeters
+        } else {
+            elevationGainedMeters
+        },
+        wheelchairPushes = if (DashboardMetric.WHEELCHAIR_PUSHES in other.loadedMetrics) {
+            other.wheelchairPushes
+        } else {
+            wheelchairPushes
+        },
+        mindfulnessMinutes = if (DashboardMetric.MINDFULNESS in other.loadedMetrics) {
+            other.mindfulnessMinutes
+        } else {
+            mindfulnessMinutes
+        },
+        menstruationPeriodDays = if (DashboardMetric.CYCLE in other.loadedMetrics) {
+            other.menstruationPeriodDays
+        } else {
+            menstruationPeriodDays
+        },
+        ovulationTestCount = if (DashboardMetric.CYCLE in other.loadedMetrics) other.ovulationTestCount else ovulationTestCount,
+        cycleSummary = if (DashboardMetric.CYCLE in other.loadedMetrics) other.cycleSummary else cycleSummary,
+        latestBasalBodyTemperatureCelsius = if (DashboardMetric.CYCLE in other.loadedMetrics) {
+            other.latestBasalBodyTemperatureCelsius
+        } else {
+            latestBasalBodyTemperatureCelsius
+        },
+        bodyEnergyTimeline = other.bodyEnergyTimeline ?: bodyEnergyTimeline,
+        // Answered by whoever loaded the metric, like every value above.
+        recentHistoryMetrics = (recentHistoryMetrics - other.loadedMetrics) + other.recentHistoryMetrics,
+        missingPermissions = missingPermissions + other.missingPermissions,
+        loadedMetrics = loadedMetrics + other.loadedMetrics,
+        // Device support is a property of the provider: the fresher answer wins.
+        supportedMetrics = other.supportedMetrics ?: supportedMetrics,
+        metricSourcePackages = metricSourcePackages + other.metricSourcePackages,
+    )
+
+/** The figures the readiness and stress scores read, with the metrics this aggregate loaded. */
+fun DashboardData.toDaySignals(): DaySignals = DaySignals(
+    loadedMetrics = loadedMetrics.mapNotNullTo(mutableSetOf()) { metric ->
+        when (metric) {
+            DashboardMetric.SLEEP -> DaySignal.SLEEP
+            DashboardMetric.HRV -> DaySignal.HRV
+            DashboardMetric.RESTING_HEART_RATE -> DaySignal.RESTING_HEART_RATE
+            DashboardMetric.AVG_HEART_RATE -> DaySignal.AVG_HEART_RATE
+            DashboardMetric.INTENSITY_MINUTES -> DaySignal.INTENSITY_MINUTES
+            DashboardMetric.BODY_TEMPERATURE -> DaySignal.BODY_TEMPERATURE
+            DashboardMetric.SKIN_TEMPERATURE -> DaySignal.SKIN_TEMPERATURE
+            DashboardMetric.HYDRATION -> DaySignal.HYDRATION
+            else -> null
+        }
+    },
+    avgHeartRateBpm = avgHeartRateBpm,
+    heartRateSampleCount = heartRateSampleCount,
+    heartRateSampleStartTime = heartRateSampleStartTime,
+    heartRateSampleEndTime = heartRateSampleEndTime,
+    restingHeartRateBpm = restingHeartRateBpm,
+    restingHeartRateBaselineBpm = restingHeartRateBaselineBpm,
+    hrvRmssdMs = hrvRmssdMs,
+    hrvBaselineRmssdMs = hrvBaselineRmssdMs,
+    hrvSampleCount = hrvSampleCount,
+    hrvSampleStartTime = hrvSampleStartTime,
+    hrvSampleEndTime = hrvSampleEndTime,
+    sleepScore = sleepScore,
+    hydrationLiters = hydrationLiters,
+    mindfulnessMinutes = mindfulnessMinutes,
+    caloriesInKcal = caloriesInKcal,
+    proteinGrams = proteinGrams,
+    carbsGrams = carbsGrams,
+    fatGrams = fatGrams,
+    latestBodyTemperatureCelsius = latestBodyTemperatureCelsius,
+    latestSkinTemperatureDeltaCelsius = latestSkinTemperatureDeltaCelsius,
+    weeklyCardioLoad = weeklyCardioLoad,
+    weeklyIntensityMinutes = weeklyIntensityMinutes,
+    workouts = workouts,
+    bodyEnergyTimeline = bodyEnergyTimeline,
+)

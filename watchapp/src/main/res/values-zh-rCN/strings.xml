@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Haven</string>
+    <string name="action_close">关闭</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="privacy_policy_body_2">此应用不会将你的健康数据上传到云服务，不包含广告，也不与第三方分享数据。</string>
+    <string name="privacy_policy_body_3">Haven 不是医疗器械，不诊断、治疗、治愈或预防任何疾病或身体状况。它不能替代合格医疗专业人士的医疗建议、诊断或治疗。</string>
+    <string name="screen_watch_notifications">手表通知</string>
+    <string name="settings_watch_point_title">发送位置点</string>
+    <string name="settings_watch_point_alias_label">发送到手表</string>
+    <string name="action_back">返回</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">设置</string>
+    <string name="health_data_intro">Haven 会把你配对的设备记录的数据写入 Health Connect，并且只读取同步所需的数据。每种数据类型都需要你的许可，你可以随时在 Health Connect 中撤销。</string>
+</resources>

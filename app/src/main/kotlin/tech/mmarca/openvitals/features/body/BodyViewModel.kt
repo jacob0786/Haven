@@ -1,0 +1,286 @@
+package tech.mmarca.openvitals.features.body
+
+import androidx.compose.runtime.Immutable
+import tech.mmarca.openvitals.navigation.selectedDayOrNull
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import tech.mmarca.openvitals.core.presentation.ScreenError
+import tech.mmarca.openvitals.core.presentation.toScreenError
+import tech.mmarca.openvitals.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openvitals.core.performance.DispatcherProvider
+import tech.mmarca.openvitals.core.performance.LoadCoordinator
+import tech.mmarca.openvitals.core.period.PeriodLoadQuery
+import tech.mmarca.openvitals.core.period.PeriodRangePreferenceKey
+import tech.mmarca.openvitals.core.period.PeriodSelection
+import tech.mmarca.openvitals.core.period.PeriodSelectionDriver
+import tech.mmarca.openvitals.core.period.TimeRange
+import tech.mmarca.openvitals.core.period.WeekPeriodMode
+import tech.mmarca.openvitals.domain.model.BodyFatEntry
+import tech.mmarca.openvitals.domain.model.BodyMeasurementType
+import tech.mmarca.openvitals.domain.model.BodyWaterMassEntry
+import tech.mmarca.openvitals.domain.model.BmrEntry
+import tech.mmarca.openvitals.domain.model.BoneMassEntry
+import tech.mmarca.openvitals.domain.model.HeightEntry
+import tech.mmarca.openvitals.domain.model.LeanBodyMassEntry
+import tech.mmarca.openvitals.domain.model.WeightEntry
+import tech.mmarca.openvitals.data.repository.BodyPeriodMetric
+import tech.mmarca.openvitals.data.repository.contract.BodyRepository
+import tech.mmarca.openvitals.data.repository.contract.PeriodPreferences
+import java.time.LocalDate
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Immutable
+data class BodyUiState(
+    val isLoading: Boolean = true,
+    val selectedRange: TimeRange = TimeRange.MONTH,
+    val selectedDate: LocalDate = LocalDate.now(),
+    val weekPeriodMode: WeekPeriodMode = WeekPeriodMode.MONDAY_TO_SUNDAY,
+    val weightEntries: List<WeightEntry> = emptyList(),
+    val previousWeightEntries: List<WeightEntry> = emptyList(),
+    val baselineWeightEntries: List<WeightEntry> = emptyList(),
+    val heightEntries: List<HeightEntry> = emptyList(),
+    val previousHeightEntries: List<HeightEntry> = emptyList(),
+    val baselineHeightEntries: List<HeightEntry> = emptyList(),
+    val bodyFatEntries: List<BodyFatEntry> = emptyList(),
+    val previousBodyFatEntries: List<BodyFatEntry> = emptyList(),
+    val baselineBodyFatEntries: List<BodyFatEntry> = emptyList(),
+    val leanMassEntries: List<LeanBodyMassEntry> = emptyList(),
+    val previousLeanMassEntries: List<LeanBodyMassEntry> = emptyList(),
+    val baselineLeanMassEntries: List<LeanBodyMassEntry> = emptyList(),
+    val bmrEntries: List<BmrEntry> = emptyList(),
+    val previousBmrEntries: List<BmrEntry> = emptyList(),
+    val baselineBmrEntries: List<BmrEntry> = emptyList(),
+    val boneMassEntries: List<BoneMassEntry> = emptyList(),
+    val previousBoneMassEntries: List<BoneMassEntry> = emptyList(),
+    val baselineBoneMassEntries: List<BoneMassEntry> = emptyList(),
+    val bodyWaterMassEntries: List<BodyWaterMassEntry> = emptyList(),
+    val previousBodyWaterMassEntries: List<BodyWaterMassEntry> = emptyList(),
+    val baselineBodyWaterMassEntries: List<BodyWaterMassEntry> = emptyList(),
+    val display: BodyDisplayState = BodyDisplayState(),
+    val error: ScreenError? = null,
+)
+
+@HiltViewModel
+class BodyViewModel @Inject constructor(
+    private val repository: BodyRepository,
+    private val periodPreferences: PeriodPreferences,
+    private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    savedStateHandle: androidx.lifecycle.SavedStateHandle,
+) : ViewModel() {
+
+    private val initialRange = periodPreferences.timeRangeFor(PeriodRangePreferenceKey.BODY)
+    private val initialWeekPeriodMode = periodPreferences.weekPeriodMode
+
+    private val periodDriver = PeriodSelectionDriver(
+        initialRange = initialRange,
+        initialDate = savedStateHandle.selectedDayOrNull() ?: java.time.LocalDate.now(),
+        initialWeekPeriodMode = initialWeekPeriodMode,
+        onRangeSelected = { range ->
+            periodPreferences.setTimeRangeFor(PeriodRangePreferenceKey.BODY, range)
+        },
+    )
+    private val _uiState = MutableStateFlow(
+        BodyUiState(
+            selectedRange = initialRange,
+            weekPeriodMode = initialWeekPeriodMode,
+        )
+    )
+    val uiState: StateFlow<BodyUiState> = _uiState.asStateFlow()
+    private val loadCoordinator = LoadCoordinator()
+
+    init {
+        observeWeekPeriodMode()
+        load()
+    }
+
+    private fun observeWeekPeriodMode() {
+        viewModelScope.launch {
+            periodPreferences.weekPeriodModeFlow.drop(1).collect { mode ->
+                periodDriver.weekPeriodMode = mode
+                _uiState.value = _uiState.value.copy(weekPeriodMode = mode)
+                if (_uiState.value.selectedRange == TimeRange.WEEK) {
+                    load()
+                }
+            }
+        }
+    }
+
+    fun selectRange(range: TimeRange) {
+        applyPeriodSelection(periodDriver.selectRange(range))
+        load()
+    }
+
+    fun previousPeriod() {
+        applyPeriodSelection(periodDriver.previousPeriod())
+        load()
+    }
+
+    fun nextPeriod() {
+        periodDriver.nextPeriod()?.let { next ->
+            applyPeriodSelection(next)
+            load()
+        }
+    }
+
+    fun selectDate(date: LocalDate) {
+        applyPeriodSelection(periodDriver.selectDate(date))
+        load()
+    }
+
+    fun selectDay(date: LocalDate) {
+        applyPeriodSelection(periodDriver.selectDay(date))
+        load()
+    }
+
+    fun resumeCurrentPeriod(refreshCurrent: Boolean = false) {
+        val selection = periodDriver.resumeCurrentPeriod()
+        if (selection == null) {
+            if (refreshCurrent) load()
+            return
+        }
+        applyPeriodSelection(selection)
+        load()
+    }
+
+    fun deleteBodyMeasurementEntry(type: BodyMeasurementType, entryId: String) {
+        if (entryId.isBlank()) return
+        val state = _uiState.value
+        val entryIsOpenVitals = when (type) {
+            BodyMeasurementType.WEIGHT -> state.weightEntries.firstOrNull { it.id == entryId }?.isOwnEntry
+            BodyMeasurementType.HEIGHT -> state.heightEntries.firstOrNull { it.id == entryId }?.isOwnEntry
+            BodyMeasurementType.BODY_FAT -> state.bodyFatEntries.firstOrNull { it.id == entryId }?.isOwnEntry
+            BodyMeasurementType.LEAN_MASS -> state.leanMassEntries.firstOrNull { it.id == entryId }?.isOwnEntry
+            BodyMeasurementType.BODY_WATER_MASS ->
+                state.bodyWaterMassEntries.firstOrNull { it.id == entryId }?.isOwnEntry
+            BodyMeasurementType.BONE_MASS -> state.boneMassEntries.firstOrNull { it.id == entryId }?.isOwnEntry
+            BodyMeasurementType.BMR -> state.bmrEntries.firstOrNull { it.id == entryId }?.isOwnEntry
+        } ?: return
+        if (!entryIsOpenVitals) return
+
+        viewModelScope.launch {
+            val previous = _uiState.value
+            _uiState.value = previous.withDeletedBodyMeasurementEntry(type, entryId)
+            runCatching {
+                repository.deleteBodyMeasurementEntry(type, entryId)
+            }.onSuccess {
+                load()
+            }.onFailure { error ->
+                _uiState.value = previous.copy(error = error.toScreenError())
+            }
+        }
+    }
+
+    fun load() {
+        loadCoordinator.launch(viewModelScope) load@{
+            val query = PeriodLoadQuery(
+                range = periodDriver.selection.selectedRange,
+                anchorDate = periodDriver.selection.selectedDate,
+                weekPeriodMode = _uiState.value.weekPeriodMode,
+            )
+            val date = query.selectedDate
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            runCatching {
+                repository.loadBodyPeriod(query, BodyPeriodMetric.ALL)
+            }
+                .onSuccess { result ->
+                    if (!isCurrent) return@load
+                    val display = withContext(dispatchers.default) {
+                        BodyPresentationMapper.build(query = query, data = result)
+                    }
+                    if (!isCurrent) return@load
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        selectedDate = date,
+                        weightEntries = result.weightEntries,
+                        previousWeightEntries = result.previousWeightEntries,
+                        baselineWeightEntries = result.baselineWeightEntries,
+                        heightEntries = result.heightEntries,
+                        previousHeightEntries = result.previousHeightEntries,
+                        baselineHeightEntries = result.baselineHeightEntries,
+                        bodyFatEntries = result.bodyFatEntries,
+                        previousBodyFatEntries = result.previousBodyFatEntries,
+                        baselineBodyFatEntries = result.baselineBodyFatEntries,
+                        leanMassEntries = result.leanMassEntries,
+                        previousLeanMassEntries = result.previousLeanMassEntries,
+                        baselineLeanMassEntries = result.baselineLeanMassEntries,
+                        bmrEntries = result.bmrEntries,
+                        previousBmrEntries = result.previousBmrEntries,
+                        baselineBmrEntries = result.baselineBmrEntries,
+                        boneMassEntries = result.boneMassEntries,
+                        previousBoneMassEntries = result.previousBoneMassEntries,
+                        baselineBoneMassEntries = result.baselineBoneMassEntries,
+                        bodyWaterMassEntries = result.bodyWaterMassEntries,
+                        previousBodyWaterMassEntries = result.previousBodyWaterMassEntries,
+                        baselineBodyWaterMassEntries = result.baselineBodyWaterMassEntries,
+                        display = display,
+                    )
+                }
+                .onFailure {
+                    if (!isCurrent) return@load
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        selectedDate = date,
+                        error = it.toScreenError(),
+                    )
+                }
+        }
+    }
+
+    private fun applyPeriodSelection(selection: PeriodSelection) {
+        _uiState.value = _uiState.value.copy(
+            selectedRange = selection.selectedRange,
+            selectedDate = selection.selectedDate,
+        )
+    }
+}
+
+private fun BodyUiState.withDisplay(): BodyUiState {
+    val query = PeriodLoadQuery(
+        range = selectedRange,
+        anchorDate = selectedDate,
+        weekPeriodMode = weekPeriodMode,
+    )
+    return copy(display = BodyPresentationMapper.build(query = query, state = this))
+}
+
+private fun BodyUiState.withDeletedBodyMeasurementEntry(
+    type: BodyMeasurementType,
+    entryId: String,
+): BodyUiState =
+    when (type) {
+        BodyMeasurementType.WEIGHT -> copy(
+            weightEntries = weightEntries.filterNot { it.id == entryId },
+            error = null,
+        )
+        BodyMeasurementType.HEIGHT -> copy(
+            heightEntries = heightEntries.filterNot { it.id == entryId },
+            error = null,
+        )
+        BodyMeasurementType.BODY_FAT -> copy(
+            bodyFatEntries = bodyFatEntries.filterNot { it.id == entryId },
+            error = null,
+        )
+        BodyMeasurementType.LEAN_MASS -> copy(
+            leanMassEntries = leanMassEntries.filterNot { it.id == entryId },
+            error = null,
+        )
+        BodyMeasurementType.BODY_WATER_MASS -> copy(
+            bodyWaterMassEntries = bodyWaterMassEntries.filterNot { it.id == entryId },
+            error = null,
+        )
+        BodyMeasurementType.BONE_MASS -> copy(
+            boneMassEntries = boneMassEntries.filterNot { it.id == entryId },
+            error = null,
+        )
+        BodyMeasurementType.BMR -> copy(
+            bmrEntries = bmrEntries.filterNot { it.id == entryId },
+            error = null,
+        )
+    }.withDisplay()

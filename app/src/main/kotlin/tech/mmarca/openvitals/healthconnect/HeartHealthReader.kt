@@ -1,0 +1,341 @@
+package tech.mmarca.openvitals.healthconnect
+
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
+import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
+import tech.mmarca.healthcalculations.model.DailyHrv
+import tech.mmarca.healthcalculations.model.DailyRestingHR
+import tech.mmarca.healthcalculations.model.HeartRateDayAggregate
+import tech.mmarca.healthcalculations.model.HeartRateInsightBucketDuration
+import tech.mmarca.healthcalculations.model.HeartRateSample
+import tech.mmarca.healthcalculations.model.HeartRateSummary
+import tech.mmarca.healthcalculations.model.MaxHeartRateInsightAggregateBuckets
+import tech.mmarca.healthcalculations.model.HrvSample
+import tech.mmarca.healthcalculations.model.RestingHeartRateSample
+import tech.mmarca.healthcalculations.model.dayAverageBpm
+import tech.mmarca.healthcalculations.model.exceedsRawHeartRateReadRange
+import tech.mmarca.healthcalculations.model.heartRateSampleFromAggregateBucket
+import tech.mmarca.healthcalculations.model.shouldUseAggregatedHeartRateSamples
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.roundToLong
+
+internal class HeartHealthReader(
+    private val support: HealthConnectReaderSupport,
+    private val appPackageName: String,
+) {
+    companion object {
+        private val MinAggregateBucket: Duration = Duration.ofSeconds(30)
+        private const val MaxAggregateBuckets = 240L
+
+        /** A raw read this long is a day's trace, not a workout's, and takes the long-read lane. */
+        private val LongRawHeartRateReadSpan: Duration = Duration.ofHours(6)
+    }
+
+    /**
+     * Minute-bucketed mean of the day's raw samples, as on the detail screen.
+     * Hour aggregates are not enough: each hour's BPM_AVG is sample-weighted,
+     * so a 1 Hz workout still printed a 65 bpm day as 71.
+     */
+    suspend fun readAvgHeartRate(date: LocalDate): Long? {
+        val zone = ZoneId.systemDefault()
+        val start = date.atStartOfDay(zone).toInstant()
+        val end = date.plusDays(1).atStartOfDay(zone).toInstant()
+        return readRawHeartRateSamples(start, end)
+            .timeBucketedAverageOrNull(time = { it.time }, value = { it.beatsPerMinute.toDouble() })
+            ?.roundToLong()
+    }
+
+    /**
+     * Heart-rate series dense enough for TRIMP and intensity-minute coverage.
+     * Sliced at [HeartRateInsightBucketDuration], at most
+     * [MaxHeartRateInsightAggregateBuckets] per request, across the whole span: a
+     * fortnight is a dozen requests. It used to go a local day at a time, two
+     * requests each, and the dashboard's two-week walk alone was thirty calls
+     * on a quota that counts them. Five-minute buckets do not care about the
+     * hour of drift a DST change puts between them and local midnight; each
+     * chunk still retries alone.
+     */
+    suspend fun readHeartRateSamplesForInsights(start: Instant, end: Instant): List<HeartRateSample> {
+        if (!end.isAfter(start)) return emptyList()
+        if (!shouldUseAggregatedHeartRateSamples(Duration.between(start, end))) {
+            // Workout-length: the samples themselves, buckets only if a long record hides them.
+            return support.withLogging("readHeartRateSamplesForInsights[$start..$end]", emptyList()) {
+                readRawOrAggregatedFallback(start, end)
+            }
+        }
+        return aggregateWindows(
+            start,
+            end,
+            HeartRateInsightBucketDuration,
+            maxBuckets = MaxHeartRateInsightAggregateBuckets,
+        ).flatMap { (chunkStart, chunkEnd) ->
+            support.withLogging("readHeartRateSamplesForInsights[$chunkStart..$chunkEnd]", emptyList()) {
+                readAggregatedHeartRateSamples(chunkStart, chunkEnd, HeartRateInsightBucketDuration)
+            }
+        }
+    }
+
+    /**
+     * Every sample in `[start, end)`, however grouped. Aggregation is the
+     * last resort for a record so long the widened read misses it.
+     */
+    suspend fun readRawHeartRateSamples(start: Instant, end: Instant): List<HeartRateSample> {
+        if (exceedsRawHeartRateReadRange(Duration.between(start, end))) {
+            // Too long to hold sample by sample. Five-minute buckets, read in chunks.
+            return readHeartRateSamplesForInsights(start, end)
+        }
+        val operation = "readRawHeartRateSamples[$start..$end]"
+        if (Duration.between(start, end) >= LongRawHeartRateReadSpan) {
+            return support.withLongReadLogging(operation, emptyList()) { readRawOrAggregatedFallback(start, end) }
+        }
+        return support.withLogging(operation, emptyList()) {
+            readRawOrAggregatedFallback(start, end)
+        }
+    }
+
+    /** The highest bpm in `[start, end)`. Health Connect computes it, so no sample is loaded. */
+    suspend fun readMaxHeartRate(start: Instant, end: Instant): Long? {
+        if (!end.isAfter(start)) return null
+        return support.withNullableLogging("readMaxHeartRate[$start..$end]") {
+            support.client().aggregate(
+                AggregateRequest(
+                    metrics = setOf(HeartRateRecord.BPM_MAX),
+                    timeRangeFilter = TimeRangeFilter.between(start, end),
+                )
+            )[HeartRateRecord.BPM_MAX]
+        }
+    }
+
+    private suspend fun readRawOrAggregatedFallback(start: Instant, end: Instant): List<HeartRateSample> {
+        val samples = support.client()
+            .readSeriesSamples(HeartRateRecord::class, start, end) { record ->
+                val source = SyncedSourceOverlay.displaySource(record.metadata)
+                record.samples.map { sample ->
+                    TimedSample(
+                        sample.time,
+                        HeartRateSample(
+                            time = sample.time,
+                            beatsPerMinute = sample.beatsPerMinute,
+                            source = source,
+                        ),
+                    )
+                }
+            }
+        if (samples.isNotEmpty()) return samples
+        return readAggregatedHeartRateSamples(start, end, aggregateBucket(start, end))
+    }
+
+    /** Duration aggregation, so high-frequency days are not truncated by page limits. */
+    private suspend fun readAggregatedHeartRateSamples(
+        start: Instant,
+        end: Instant,
+        bucket: Duration,
+    ): List<HeartRateSample> =
+        support.client().aggregateGroupByDuration(
+            AggregateGroupByDurationRequest(
+                metrics = setOf(HeartRateRecord.BPM_AVG),
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                timeRangeSlicer = bucket,
+            )
+        ).mapNotNull { bucket ->
+            val avg = bucket.result[HeartRateRecord.BPM_AVG] ?: return@mapNotNull null
+            heartRateSampleFromAggregateBucket(
+                startTime = bucket.startTime,
+                avgBpm = avg,
+            )
+        }
+
+    /** A bucket fine enough to read as a trace without thousands of slices. */
+    private fun aggregateBucket(start: Instant, end: Instant): Duration {
+        val even = Duration.between(start, end).dividedBy(MaxAggregateBuckets)
+        return if (even > MinAggregateBucket) even else MinAggregateBucket
+    }
+
+    /**
+     * Each local day from hour buckets, folded duration-weighted. Cheap over
+     * long ranges, but each hour is still sample-weighted: see
+     * [readDailyHeartRateAverages] for the day view's number.
+     */
+    suspend fun readDailyHeartRateAggregates(
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): List<HeartRateDayAggregate> {
+        val zone = ZoneId.systemDefault()
+        // Hour buckets folded per day: a whole-day BPM_AVG is sample-weighted.
+        // Chunked smaller because each request returns 24x the buckets.
+        return dailyAggregateDateChunks(
+            startDate,
+            endDate,
+            maxDays = HourlyAggregateMaxQueryDays,
+        ).flatMap { (chunkStart, chunkEnd) ->
+            val start = chunkStart.atStartOfDay(zone).toInstant()
+            val end = chunkEnd.plusDays(1).atStartOfDay(zone).toInstant()
+            support.withLogging("readDailyHeartRateAggregates[$start..$end]", emptyList()) {
+                support.client().aggregateGroupByDuration(
+                    AggregateGroupByDurationRequest(
+                        metrics = setOf(
+                            HeartRateRecord.BPM_AVG,
+                            HeartRateRecord.BPM_MIN,
+                            HeartRateRecord.BPM_MAX,
+                            HeartRateRecord.MEASUREMENTS_COUNT,
+                        ),
+                        timeRangeFilter = TimeRangeFilter.between(start, end),
+                        timeRangeSlicer = Duration.ofHours(1),
+                    )
+                ).byLocalDate(zone).mapNotNull { day ->
+                    val avg = day.weightedAverage { it[HeartRateRecord.BPM_AVG] } ?: return@mapNotNull null
+                    HeartRateDayAggregate(
+                        summary = HeartRateSummary(
+                            date = day.date,
+                            avgBpm = avg,
+                            minBpm = day.lowest { it[HeartRateRecord.BPM_MIN] } ?: avg,
+                            maxBpm = day.highest { it[HeartRateRecord.BPM_MAX] } ?: avg,
+                        ),
+                        sampleCount = day.totalLong { it[HeartRateRecord.MEASUREMENTS_COUNT] },
+                        signature = day.hourlySignature(),
+                    )
+                }
+            }
+        }
+    }
+
+    /** Every hour's bounds, count, average, low and high, hashed to 64 bits. */
+    private fun DayBuckets.hourlySignature(): String {
+        var hash = 17L
+        for (bucket in buckets.sortedBy { it.startTime }) {
+            val result = bucket.result
+            val parts = longArrayOf(
+                bucket.startTime.toEpochMilli(),
+                bucket.endTime.toEpochMilli(),
+                result[HeartRateRecord.MEASUREMENTS_COUNT] ?: -1L,
+                result[HeartRateRecord.BPM_AVG] ?: -1L,
+                result[HeartRateRecord.BPM_MIN] ?: -1L,
+                result[HeartRateRecord.BPM_MAX] ?: -1L,
+            )
+            for (part in parts) hash = 31 * hash + part
+        }
+        return java.lang.Long.toHexString(hash)
+    }
+
+    /**
+     * Each local day's minute-bucketed mean of raw samples: the day view's
+     * number. One read covers the whole range and holds every sample, so the
+     * caller keeps the range small. A day without samples is absent. A failed
+     * read is an empty map, never a zero.
+     */
+    suspend fun readDailyHeartRateAverages(
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): Map<LocalDate, Double> {
+        val zone = ZoneId.systemDefault()
+        val start = startDate.atStartOfDay(zone).toInstant()
+        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
+        val samples = support.withLogging("readDailyHeartRateAverages[$start..$end]", emptyList()) {
+            support.client().readSeriesSamples(HeartRateRecord::class, start, end) { record ->
+                record.samples.map { TimedSample(it.time, it) }
+            }
+        }
+        return buildMap {
+            samples.groupBy { it.time.atZone(zone).toLocalDate() }.forEach { (date, day) ->
+                day.timeBucketedAverageOrNull(time = { it.time }, value = { it.beatsPerMinute.toDouble() })
+                    ?.let { put(date, it) }
+            }
+        }
+    }
+
+    /** The day's resting rate as the Heart Day shows it: raw samples, minute-bucketed. */
+    suspend fun readRestingHeartRate(date: LocalDate): Long? {
+        val (start, end) = support.dayRange(date)
+        return readRestingHeartRateSamples(start, end).dayAverageBpm()
+    }
+
+    suspend fun readRestingHeartRateSamples(start: Instant, end: Instant): List<RestingHeartRateSample> =
+        support.withLogging("readRestingHeartRateSamples[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = RestingHeartRateRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = 500,
+            ).map { record ->
+                RestingHeartRateSample(
+                    time = record.time,
+                    beatsPerMinute = record.beatsPerMinute,
+                    source = SyncedSourceOverlay.displaySource(record.metadata),
+                )
+            }
+        }
+
+    suspend fun readDailyRestingHR(startDate: LocalDate, endDate: LocalDate): List<DailyRestingHR> {
+        val zone = ZoneId.systemDefault()
+        return dailyAggregateDateChunks(startDate, endDate).flatMap { (chunkStart, chunkEnd) ->
+            val start = chunkStart.atStartOfDay(zone).toInstant()
+            val end = chunkEnd.plusDays(1).atStartOfDay(zone).toInstant()
+            support.withLogging("readDailyRestingHR[$start..$end]", emptyList()) {
+                support.client().aggregateGroupByDuration(
+                    AggregateGroupByDurationRequest(
+                        metrics = setOf(RestingHeartRateRecord.BPM_AVG),
+                        timeRangeFilter = TimeRangeFilter.between(start, end),
+                        timeRangeSlicer = Duration.ofDays(1),
+                    )
+                ).byLocalDate(zone).mapNotNull { day ->
+                    val bpm = day.weightedAverage { it[RestingHeartRateRecord.BPM_AVG] }
+                        ?: return@mapNotNull null
+                    DailyRestingHR(
+                        date = day.date,
+                        bpm = bpm,
+                    )
+                }
+            }
+        }
+    }
+
+    suspend fun readHrvSamples(start: Instant, end: Instant): List<HrvSample> =
+        support.withLogging("readHrvSamples[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = HeartRateVariabilityRmssdRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = 100,
+            ).map { record ->
+                HrvSample(
+                    time = record.time,
+                    rmssdMs = record.heartRateVariabilityMillis,
+                    source = SyncedSourceOverlay.displaySource(record.metadata),
+                    id = record.metadata.id,
+                    isOwnEntry = isOpenVitalsRecord(
+                        record.metadata.dataOrigin.packageName,
+                        appPackageName,
+                    ),
+                )
+            }
+        }
+
+    suspend fun readDailyHRV(startDate: LocalDate, endDate: LocalDate): List<DailyHrv> {
+        val zone = ZoneId.systemDefault()
+        val start = startDate.atStartOfDay(zone).toInstant()
+        val end = endDate.plusDays(1).atStartOfDay(zone).toInstant()
+        return support.withLogging("readDailyHRV[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = HeartRateVariabilityRmssdRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+            )
+                .groupBy { it.time.atZone(zone).toLocalDate() }
+                .mapNotNull { (date, records) ->
+                    // Minute-bucketed per day, so a week point agrees with the day card.
+                    val rmssdMs = records.timeBucketedAverageOrNull(
+                        time = { it.time },
+                        value = { it.heartRateVariabilityMillis },
+                    ) ?: return@mapNotNull null
+                    DailyHrv(date = date, rmssdMs = rmssdMs)
+                }
+        }
+    }
+}

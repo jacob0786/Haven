@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Haven</string>
+    <string name="action_close">Zavřít</string>
+    <string name="unit_bpm">tep/min</string>
+    <string name="privacy_policy_body_2">Tato aplikace nenahrává vaše zdravotní data do cloudu, neobsahuje reklamy a nesdílí data s třetími stranami.</string>
+    <string name="privacy_policy_body_3">Haven není zdravotnický prostředek a není určen k diagnostice, léčbě, vyléčení ani prevenci žádné nemoci či zdravotní potíže. Nenahrazuje lékařskou radu, diagnózu ani léčbu od kvalifikovaného zdravotníka.</string>
+    <string name="screen_watch_notifications">Oznámení na hodinkách</string>
+    <string name="settings_watch_point_title">Odeslat bod</string>
+    <string name="settings_watch_point_alias_label">Odeslat do hodinek</string>
+    <string name="action_back">Zpět</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">Nastavení</string>
+    <string name="health_data_intro">Haven zapisuje do Health Connect to, co zaznamenalo zařízení, které jste spárovali, a čte jen to, co synchronizace potřebuje. Každý typ potřebuje vaše oprávnění a v Health Connect ho můžete kdykoli odebrat.</string>
+</resources>

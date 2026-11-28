@@ -1,0 +1,107 @@
+package tech.mmarca.openvitals.features.manualentry.nutrition
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.platform.app.InstrumentationRegistry
+import java.time.LocalDate
+import org.junit.Rule
+import org.junit.Test
+import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.core.period.PeriodLoadQuery
+import tech.mmarca.openvitals.data.repository.contract.NutritionRepository
+import tech.mmarca.openvitals.domain.model.NutritionWriteRequest
+import tech.mmarca.openvitals.testing.string
+import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
+
+/**
+ * Granting a permission happens in another app. A form that keeps saying "permission needed"
+ * after the user comes back looks broken.
+ */
+class NutritionEntryResumeTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun aPermissionGrantedWhileAwayIsPickedUpWhenTheScreenComesBack() {
+        val repository = FakeNutritionRepository(canWrite = false)
+        val viewModel = NutritionEntryViewModel(repository, SavedStateHandle())
+        val owner = TestLifecycleOwner()
+
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                OpenVitalsTheme {
+                    NutritionEntryScreen(viewModel = viewModel)
+                }
+            }
+        }
+        // Started but not resumed: the screen shows what it knew when built.
+        moveTo(owner, Lifecycle.State.STARTED)
+        awaitText(string(R.string.nutrition_entry_permission_needed))
+
+        // The user leaves, grants the permission, and comes back.
+        repository.canWrite = true
+        moveTo(owner, Lifecycle.State.RESUMED)
+
+        awaitText(string(R.string.nutrition_entry_subtitle))
+        composeRule.onNodeWithText(string(R.string.nutrition_entry_subtitle)).assertIsDisplayed()
+        composeRule
+            .onNodeWithText(string(R.string.nutrition_entry_permission_needed))
+            .assertDoesNotExist()
+    }
+
+    private fun awaitText(text: String) {
+        composeRule.waitUntil(TIMEOUT_MS) {
+            composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun moveTo(owner: TestLifecycleOwner, state: Lifecycle.State) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            owner.registry.currentState = state
+        }
+    }
+
+    /** A lifecycle the test drives by hand, standing in for the hosting screen. */
+    private class TestLifecycleOwner : LifecycleOwner {
+        val registry = LifecycleRegistry(this)
+        override val lifecycle: Lifecycle get() = registry
+    }
+
+    private class FakeNutritionRepository(var canWrite: Boolean) : NutritionRepository {
+        override val nutritionWritePermissions: Set<String> = setOf("write-nutrition")
+
+        override suspend fun hasNutritionWritePermission(): Boolean = canWrite
+
+        override suspend fun loadNutritionPeriod(
+            query: PeriodLoadQuery,
+        ) = error("unused")
+
+        override suspend fun loadDailyMacros(start: LocalDate, end: LocalDate) = error("unused")
+
+        override suspend fun loadNutritionEntries(start: LocalDate, end: LocalDate) =
+            error("unused")
+
+        override suspend fun writeNutritionEntry(request: NutritionWriteRequest): String =
+            error("unused")
+
+        override suspend fun loadNutritionEntry(id: String) = error("unused")
+
+        override suspend fun updateNutritionEntry(id: String, request: NutritionWriteRequest) =
+            error("unused")
+
+        override suspend fun deleteNutritionEntry(id: String) = error("unused")
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 10_000L
+    }
+}

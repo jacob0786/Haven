@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-feature
+        android:name="android.hardware.type.watch"
+        android:required="true" />
+
+    <!-- The watch app is offline-only. Do not inherit network permissions from dependencies. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_WIFI_STATE"
+        tools:node="remove" />
+
+    <!-- The heart rate sensor. Android 16 gates it behind the Health Connect
+         READ_HEART_RATE permission; earlier releases behind BODY_SENSORS. The
+         background pair keeps the sensor readable once the screen is closed. -->
+    <uses-permission
+        android:name="android.permission.BODY_SENSORS"
+        android:maxSdkVersion="35" />
+    <uses-permission
+        android:name="android.permission.BODY_SENSORS_BACKGROUND"
+        android:maxSdkVersion="35" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <!-- The Samsung platform checks these per tracker on Android 16 (skin temperature, SpO2); asked only when switched on. -->
+    <uses-permission android:name="android.permission.health.READ_SKIN_TEMPERATURE" />
+    <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
+    <!-- The step counter. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
+    <!-- The RFCOMM listener the phone pings. Legacy pair up to API 30, runtime grant from 31. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- The listener outlives the activity as a connectedDevice foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <!-- A workout's route: GPS from the platform LocationManager, only while a workout with a route runs. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- A short buzz when a workout is saved. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Keeps the processor up in bedtime mode, worn and off the charger, so the
+         accelerometer's 48-second buffer is read before it overflows. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- The Samsung Health Platform, an optional heart rate and HRV source; see WearSettings. -->
+    <queries>
+        <package android:name="com.samsung.android.service.health" />
+    </queries>
+
+    <application
+        android:name=".OpenWatchWearApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.OpenWatchWear">
+
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <service
+            android:name=".WearAppService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice|health|location" />
+
+        <!-- Restarts the phone link after a reboot or an update; no-op without the Bluetooth grant. -->
+        <receiver
+            android:name=".WearBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Allow or Block from the phone request notification. -->
+        <receiver
+            android:name=".WearPhoneConfirmReceiver"
+            android:exported="false" />
+
+        <!-- Record from the offer of a walk or run the watch saw; see ActivityDetectionMonitor. -->
+        <receiver
+            android:name=".workout.ActivityDetectionReceiver"
+            android:exported="false" />
+
+        <!-- The power-save heart rate window's alarm; see HeartRateRecorder. -->
+        <receiver
+            android:name=".HeartRateAlarmReceiver"
+            android:exported="false" />
+
+        <!-- The tiles: each reads what the recorders stored and starts no sensor. -->
+        <service
+            android:name=".HeartRateTileService"
+            android:description="@string/tile_heart_rate_description"
+            android:exported="true"
+            android:icon="@drawable/ic_metric_heart_rate"
+            android:label="@string/tile_heart_rate_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_heart_rate" />
+        </service>
+        <service
+            android:name=".StepsTileService"
+            android:description="@string/tile_steps_description"
+            android:exported="true"
+            android:icon="@drawable/ic_metric_steps"
+            android:label="@string/tile_steps_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_steps" />
+        </service>
+        <service
+            android:name=".FloorsTileService"
+            android:description="@string/tile_floors_description"
+            android:exported="true"
+            android:icon="@drawable/ic_metric_floors"
+            android:label="@string/tile_floors_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_floors" />
+        </service>
+        <!-- Today's steps and heart rate side by side; reads as the two tiles above do. -->
+        <service
+            android:name=".MainVitalsTileService"
+            android:description="@string/tile_main_vitals_description"
+            android:exported="true"
+            android:icon="@drawable/open_watch_launcher_monochrome"
+            android:label="@string/tile_main_vitals_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_main_vitals" />
+        </service>
+        <!-- Today's water with a glass to add on the tile, and the ways into the quick log and a heart rate measurement.
+             The one tile that writes: a glass, through the entry log. -->
+        <service
+            android:name=".QuickLogTileService"
+            android:description="@string/tile_quick_log_description"
+            android:exported="true"
+            android:icon="@drawable/ic_metric_hydration"
+            android:label="@string/tile_quick_log_label"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/tile_preview_quick_log" />
+        </service>
+
+        <!-- The heart rate, steps and floors complications: each reads what its tile reads and starts no sensor.
+             The system asks again about every five minutes. The steps also as a ranged value against the day's goal. -->
+        <service
+            android:name=".HeartRateComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_metric_heart_rate"
+            android:label="@string/tile_heart_rate_label"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+        </service>
+        <service
+            android:name=".StepsComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_metric_steps"
+            android:label="@string/tile_steps_label"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,RANGED_VALUE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+        </service>
+        <service
+            android:name=".FloorsComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_metric_floors"
+            android:label="@string/tile_floors_label"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="300" />
+        </service>
+
+        <!-- One instance: a tile, the watch face pill or a notification that opens the app reaches the one
+             already open (onNewIntent), with the screen a tile asked for. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

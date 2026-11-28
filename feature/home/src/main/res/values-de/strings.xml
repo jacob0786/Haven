@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_section_watches">Uhren</string>
+    <string name="home_section_scale">Waage</string>
+    <string name="home_section_app">App</string>
+    <string name="home_settings">Einstellungen</string>
+    <string name="home_settings_body">Körperprofil, Benachrichtigungszugriff, Über</string>
+    <string name="home_detail_placeholder">Wähle ein Gerät, um es hier zu sehen.</string>
+</resources>

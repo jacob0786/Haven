@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Haven</string>
+    <string name="action_close">Schließen</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="privacy_policy_body_2">Diese App lädt deine Gesundheitsdaten nicht in einen Cloud-Dienst hoch, enthält keine Werbung und teilt keine Daten mit Dritten.</string>
+    <string name="privacy_policy_body_3">Haven ist kein Medizinprodukt und diagnostiziert, behandelt, heilt oder verhindert keine Krankheit oder medizinische Erkrankung. Es ersetzt keine medizinische Beratung, Diagnose oder Behandlung durch qualifiziertes medizinisches Fachpersonal.</string>
+    <string name="screen_watch_notifications">Uhrenbenachrichtigungen</string>
+    <string name="settings_watch_point_title">Punkt senden</string>
+    <string name="settings_watch_point_alias_label">An Uhr senden</string>
+    <string name="action_back">Zurück</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="health_data_intro">Haven schreibt in Health Connect, was ein von dir gekoppeltes Gerät aufgezeichnet hat, und liest nur, was eine Synchronisierung braucht. Jeder Typ braucht deine Berechtigung, und du kannst sie in Health Connect jederzeit widerrufen.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Haven</string>
+    <string name="action_close">閉じる</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="privacy_policy_body_2">このアプリは健康データをクラウドサービスにアップロードせず、広告を含まず、第三者とデータを共有しません。</string>
+    <string name="privacy_policy_body_3">Haven は医療機器ではなく、いかなる疾患や病状の診断、治療、治癒、予防も行いません。資格のある医療専門家による医学的助言、診断、治療の代わりにはなりません。</string>
+    <string name="screen_watch_notifications">ウォッチの通知</string>
+    <string name="settings_watch_point_title">地点を送信</string>
+    <string name="settings_watch_point_alias_label">ウォッチに送信</string>
+    <string name="action_back">戻る</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">設定</string>
+    <string name="health_data_intro">Haven は、ペアリングしたデバイスが記録したデータを Health Connect に書き込み、同期に必要なデータだけを読み取ります。データの種類ごとに許可が必要で、Health Connect でいつでも取り消せます。</string>
+</resources>

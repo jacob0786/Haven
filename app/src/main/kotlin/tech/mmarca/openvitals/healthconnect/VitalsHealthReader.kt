@@ -1,0 +1,569 @@
+package tech.mmarca.openvitals.healthconnect
+
+import android.util.Log
+import androidx.health.connect.client.records.BloodGlucoseRecord
+import androidx.health.connect.client.records.BloodPressureRecord
+import androidx.health.connect.client.records.BodyTemperatureRecord
+import androidx.health.connect.client.records.HeartRateRecord
+import androidx.health.connect.client.records.OxygenSaturationRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RespiratoryRateRecord
+import androidx.health.connect.client.records.SkinTemperatureRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
+import androidx.health.connect.client.records.metadata.Device
+import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.time.TimeRangeFilter
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import tech.mmarca.healthcalculations.model.BloodGlucoseEntry
+import tech.mmarca.healthcalculations.model.BloodPressureEntry
+import tech.mmarca.healthcalculations.model.BodyTempEntry
+import tech.mmarca.healthcalculations.model.DailyBloodPressurePoint
+import tech.mmarca.healthcalculations.model.DailyVitalPoint
+import tech.mmarca.healthcalculations.model.RespiratoryRateEntry
+import tech.mmarca.healthcalculations.model.SkinTemperatureDeltaSample
+import tech.mmarca.healthcalculations.model.SkinTemperatureEntry
+import tech.mmarca.healthcalculations.model.SpO2Entry
+import tech.mmarca.healthcalculations.model.VitalsMeasurementEntry
+import tech.mmarca.healthcalculations.model.VitalsMeasurementType
+import tech.mmarca.healthcalculations.model.VitalsMeasurementWriteRequest
+import tech.mmarca.healthcalculations.model.Vo2MaxEntry
+import tech.mmarca.healthcalculations.stats.timeBucketedAverageOrNull
+import tech.mmarca.openvitals.domain.model.bpMealContextFromClientRecordId
+import tech.mmarca.openvitals.domain.model.bpPulseClientRecordId
+import tech.mmarca.openvitals.domain.model.bpPulseFromClientRecordId
+import tech.mmarca.openvitals.domain.model.withBpMealContext
+import tech.mmarca.openvitals.domain.model.withBpPulse
+
+internal class VitalsHealthReader(
+    private val support: HealthConnectReaderSupport,
+    private val appPackageName: String,
+) {
+    suspend fun readBloodPressureEntries(start: Instant, end: Instant): List<BloodPressureEntry> =
+        support.withLogging("readBloodPressureEntries[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = BloodPressureRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = false,
+                pageSize = 200,
+            ).map { it.toEntry() }
+        }
+
+    suspend fun readLatestBloodPressure(date: LocalDate): BloodPressureEntry? {
+        val (start, end) = support.dayRange(date)
+        return readLatestBloodPressureInWindow(start, end)
+    }
+
+    suspend fun readLatestBloodPressureInWindow(start: Instant, end: Instant): BloodPressureEntry? =
+        support.withNullableLogging("readLatestBloodPressure[$start..$end]") {
+            latestRecord(BloodPressureRecord::class, start, end)?.toEntry()
+        }
+
+    suspend fun readSpO2Entries(start: Instant, end: Instant): List<SpO2Entry> =
+        support.withLogging("readSpO2Entries[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = OxygenSaturationRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = false,
+                pageSize = 200,
+            ).map { it.toEntry() }
+        }
+
+    suspend fun readLatestSpO2(date: LocalDate): SpO2Entry? {
+        val (start, end) = support.dayRange(date)
+        return readLatestSpO2InWindow(start, end)
+    }
+
+    suspend fun readLatestSpO2InWindow(start: Instant, end: Instant): SpO2Entry? =
+        support.withNullableLogging("readLatestSpO2[$start..$end]") {
+            latestRecord(OxygenSaturationRecord::class, start, end)?.toEntry()
+        }
+
+    suspend fun readRespiratoryRateEntries(start: Instant, end: Instant): List<RespiratoryRateEntry> =
+        support.withLogging("readRespiratoryRateEntries[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = RespiratoryRateRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+            ).map { it.toEntry() }
+        }
+
+    suspend fun readLatestRespiratoryRateInWindow(start: Instant, end: Instant): RespiratoryRateEntry? =
+        support.withNullableLogging("readLatestRespiratoryRate[$start..$end]") {
+            latestRecord(RespiratoryRateRecord::class, start, end)?.toEntry()
+        }
+
+    suspend fun readBodyTemperatureEntries(start: Instant, end: Instant): List<BodyTempEntry> =
+        support.withLogging("readBodyTemperatureEntries[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = BodyTemperatureRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = false,
+                pageSize = 200,
+            ).map { it.toEntry() }
+        }
+
+    suspend fun readLatestBodyTemperatureInWindow(start: Instant, end: Instant): BodyTempEntry? =
+        support.withNullableLogging("readLatestBodyTemperature[$start..$end]") {
+            latestRecord(BodyTemperatureRecord::class, start, end)?.toEntry()
+        }
+
+    suspend fun readVo2MaxEntries(start: Instant, end: Instant): List<Vo2MaxEntry> =
+        support.withLogging("readVo2MaxEntries[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = Vo2MaxRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = false,
+                pageSize = 200,
+            ).map { it.toEntry() }
+        }
+
+    suspend fun readBloodGlucoseEntries(start: Instant, end: Instant): List<BloodGlucoseEntry> =
+        support.withLogging("readBloodGlucoseEntries[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = BloodGlucoseRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = false,
+                pageSize = 200,
+            ).map { it.toEntry() }
+        }
+
+    suspend fun readLatestBloodGlucoseInWindow(start: Instant, end: Instant): BloodGlucoseEntry? =
+        support.withNullableLogging("readLatestBloodGlucose[$start..$end]") {
+            latestRecord(BloodGlucoseRecord::class, start, end)?.toEntry()
+        }
+
+    suspend fun readSkinTemperatureEntries(start: Instant, end: Instant): List<SkinTemperatureEntry> =
+        support.withLogging("readSkinTemperatureEntries[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = SkinTemperatureRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = false,
+                pageSize = 200,
+            ).map { it.toEntry() }
+        }
+
+    suspend fun readLatestSkinTemperatureInWindow(start: Instant, end: Instant): SkinTemperatureEntry? =
+        support.withNullableLogging("readLatestSkinTemperature[$start..$end]") {
+            latestRecord(SkinTemperatureRecord::class, start, end)?.toEntry()
+        }
+
+    suspend fun readLatestVo2Max(date: LocalDate): Vo2MaxEntry? {
+        val (start, end) = support.dayRange(date)
+        return readLatestVo2MaxInWindow(start, end)
+    }
+
+    suspend fun readLatestVo2MaxInWindow(start: Instant, end: Instant): Vo2MaxEntry? =
+        support.withNullableLogging("readLatestVo2Max[$start..$end]") {
+            latestRecord(Vo2MaxRecord::class, start, end)?.toEntry()
+        }
+
+    // Daily aggregates for long-range charts. Health Connect has no AVG metric
+    // for these types, so raw records are bucketed by local date here.
+
+    suspend fun readDailyBloodPressure(start: Instant, end: Instant): List<DailyBloodPressurePoint> =
+        support.withLogging("readDailyBloodPressure[$start..$end]", emptyList()) {
+            val zone = ZoneId.systemDefault()
+            support.client().readRecordsPaged(
+                recordType = BloodPressureRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = DailyReadPageSize,
+            ).groupBy { it.time.atZone(zone).toLocalDate() }
+                .mapNotNull { (date, records) ->
+                    if (records.isEmpty()) return@mapNotNull null
+                    DailyBloodPressurePoint(
+                        date = date,
+                        systolic = records.map { it.systolic.inMillimetersOfMercury }.average(),
+                        diastolic = records.map { it.diastolic.inMillimetersOfMercury }.average(),
+                        count = records.size,
+                    )
+                }
+                .sortedBy { it.date }
+        }
+
+    suspend fun readDailySpO2(start: Instant, end: Instant): List<DailyVitalPoint> =
+        support.withLogging("readDailySpO2[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = OxygenSaturationRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = DailyReadPageSize,
+            ).dailyPoints({ it.time }, { it.percentage.value })
+        }
+
+    suspend fun readDailyRespiratoryRate(start: Instant, end: Instant): List<DailyVitalPoint> =
+        support.withLogging("readDailyRespiratoryRate[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = RespiratoryRateRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = DailyReadPageSize,
+            ).dailyPoints({ it.time }, { it.rate })
+        }
+
+    suspend fun readDailyBodyTemperature(start: Instant, end: Instant): List<DailyVitalPoint> =
+        support.withLogging("readDailyBodyTemperature[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = BodyTemperatureRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = DailyReadPageSize,
+            ).dailyPoints({ it.time }, { it.temperature.inCelsius })
+        }
+
+    suspend fun readDailyVo2Max(start: Instant, end: Instant): List<DailyVitalPoint> =
+        support.withLogging("readDailyVo2Max[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = Vo2MaxRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = DailyReadPageSize,
+            ).dailyPoints({ it.time }, { it.vo2MillilitersPerMinuteKilogram })
+        }
+
+    suspend fun readDailyBloodGlucose(start: Instant, end: Instant): List<DailyVitalPoint> =
+        support.withLogging("readDailyBloodGlucose[$start..$end]", emptyList()) {
+            support.client().readRecordsPaged(
+                recordType = BloodGlucoseRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = DailyReadPageSize,
+            ).dailyPoints({ it.time }, { it.level.inMillimolesPerLiter })
+        }
+
+    suspend fun readDailySkinTemperature(start: Instant, end: Instant): List<DailyVitalPoint> =
+        support.withLogging("readDailySkinTemperature[$start..$end]", emptyList()) {
+            // Match the chart: records with no deltas drop out of the day.
+            support.client().readRecordsPaged(
+                recordType = SkinTemperatureRecord::class,
+                timeRangeFilter = TimeRangeFilter.between(start, end),
+                ascendingOrder = true,
+                pageSize = DailyReadPageSize,
+            ).dailyPoints({ it.startTime }, { record -> record.deltas.map { it.delta.inCelsius }.averageOrNull() })
+        }
+
+    private suspend fun <R : Record> latestRecord(
+        recordType: kotlin.reflect.KClass<R>,
+        start: Instant,
+        end: Instant,
+    ): R? =
+        support.client().readRecordsPaged(
+            recordType = recordType,
+            timeRangeFilter = TimeRangeFilter.between(start, end),
+            ascendingOrder = false,
+            pageSize = 1,
+            maxRecords = 1,
+        ).firstOrNull()
+
+    /** One [DailyVitalPoint] per local date, minute-bucketed so dense series do not outvote spot checks. */
+    private fun <T> List<T>.dailyPoints(
+        time: (T) -> Instant,
+        value: (T) -> Double?,
+    ): List<DailyVitalPoint> {
+        val zone = ZoneId.systemDefault()
+        return groupBy { time(it).atZone(zone).toLocalDate() }
+            .mapNotNull { (date, records) ->
+                val timedValues = records.mapNotNull { record ->
+                    value(record)?.let { time(record) to it }
+                }
+                val average = timedValues
+                    .timeBucketedAverageOrNull(time = { it.first }, value = { it.second })
+                    ?: return@mapNotNull null
+                DailyVitalPoint(
+                    date = date,
+                    value = average,
+                    count = timedValues.size,
+                )
+            }
+            .sortedBy { it.date }
+    }
+
+    private fun BloodPressureRecord.toEntry(): BloodPressureEntry =
+        BloodPressureEntry(
+            time = time,
+            systolicMmHg = systolic.inMillimetersOfMercury.toInt(),
+            diastolicMmHg = diastolic.inMillimetersOfMercury.toInt(),
+            source = SyncedSourceOverlay.displaySource(metadata),
+            id = metadata.id,
+            isOwnEntry = isOpenVitalsRecord(metadata.dataOrigin.packageName, appPackageName),
+            mealContext = bpMealContextFromClientRecordId(metadata.clientRecordId),
+            bodyPosition = bodyPosition,
+            measurementLocation = measurementLocation,
+            pulseBpm = bpPulseFromClientRecordId(metadata.clientRecordId),
+        )
+
+    private fun OxygenSaturationRecord.toEntry(): SpO2Entry =
+        SpO2Entry(
+            time = time,
+            percent = percentage.value,
+            source = SyncedSourceOverlay.displaySource(metadata),
+            id = metadata.id,
+            isOwnEntry = isOpenVitalsRecord(metadata.dataOrigin.packageName, appPackageName),
+        )
+
+    private fun RespiratoryRateRecord.toEntry(): RespiratoryRateEntry =
+        RespiratoryRateEntry(
+            time = time,
+            breathsPerMinute = rate,
+            source = SyncedSourceOverlay.displaySource(metadata),
+            id = metadata.id,
+            isOwnEntry = isOpenVitalsRecord(metadata.dataOrigin.packageName, appPackageName),
+        )
+
+    private fun BodyTemperatureRecord.toEntry(): BodyTempEntry =
+        BodyTempEntry(
+            time = time,
+            temperatureCelsius = temperature.inCelsius,
+            source = SyncedSourceOverlay.displaySource(metadata),
+            id = metadata.id,
+            isOwnEntry = isOpenVitalsRecord(metadata.dataOrigin.packageName, appPackageName),
+        )
+
+    private fun Vo2MaxRecord.toEntry(): Vo2MaxEntry =
+        Vo2MaxEntry(
+            time = time,
+            vo2MaxMlPerKgPerMin = vo2MillilitersPerMinuteKilogram,
+            source = SyncedSourceOverlay.displaySource(metadata),
+            id = metadata.id,
+            isOwnEntry = isOpenVitalsRecord(metadata.dataOrigin.packageName, appPackageName),
+        )
+
+    private fun BloodGlucoseRecord.toEntry(): BloodGlucoseEntry =
+        BloodGlucoseEntry(
+            time = time,
+            millimolesPerLiter = level.inMillimolesPerLiter,
+            specimenSource = specimenSource,
+            mealType = mealType,
+            relationToMeal = relationToMeal,
+            source = SyncedSourceOverlay.displaySource(metadata),
+            id = metadata.id,
+            isOwnEntry = isOpenVitalsRecord(metadata.dataOrigin.packageName, appPackageName),
+        )
+
+    private fun SkinTemperatureRecord.toEntry(): SkinTemperatureEntry {
+        val deltasCelsius = deltas.map { delta -> delta.delta.inCelsius }
+        return SkinTemperatureEntry(
+            startTime = startTime,
+            endTime = endTime,
+            baselineCelsius = baseline?.inCelsius,
+            averageDeltaCelsius = deltasCelsius.averageOrNull(),
+            minDeltaCelsius = deltasCelsius.minOrNull(),
+            maxDeltaCelsius = deltasCelsius.maxOrNull(),
+            measurementLocation = measurementLocation,
+            source = SyncedSourceOverlay.displaySource(metadata),
+            deltas = deltas
+                .map { delta -> SkinTemperatureDeltaSample(delta.time, delta.delta.inCelsius) }
+                .sortedBy { it.time },
+        )
+    }
+
+    suspend fun writeVitalsMeasurementEntry(request: VitalsMeasurementWriteRequest): String = withContext(Dispatchers.IO) {
+        validateVitalsMeasurement(request)
+
+        val time = request.time
+        val zone = ZoneId.systemDefault()
+        val baseClientRecordId =
+            "openvitals_vitals_${request.type.name.lowercase()}_${time.toEpochMilli()}_${UUID.randomUUID()}"
+        val clientRecordId = if (request.type == VitalsMeasurementType.BLOOD_PRESSURE) {
+            baseClientRecordId.withBpMealContext(request.bpMealContext).withBpPulse(request.bpPulseBpm)
+        } else {
+            baseClientRecordId
+        }
+        val metadata = Metadata.manualEntry(
+            device = Device(type = Device.TYPE_PHONE),
+            clientRecordId = clientRecordId,
+        )
+        val record = request.toRecord(metadata)
+
+        val pulse = request.bpPulseBpm?.let { bpm -> pulseRecord(clientRecordId, time, bpm, metadata.device) }
+        support.client().insertRecords(listOfNotNull(record, pulse))
+        clientRecordId
+    }
+
+    /**
+     * The reading's pulse as a one-sample heart rate record at the reading's instant,
+     * keyed on the reading's client id so a rewrite replaces instead of duplicating.
+     */
+    private fun pulseRecord(
+        bpClientRecordId: String,
+        time: Instant,
+        bpm: Int,
+        device: Device?,
+        clientRecordVersion: Long = 0,
+    ): HeartRateRecord {
+        val offset = ZoneId.systemDefault().rules.getOffset(time)
+        return HeartRateRecord(
+            startTime = time,
+            startZoneOffset = offset,
+            // One sample, so a window of one instant: a longer one could end in the future.
+            endTime = time,
+            endZoneOffset = offset,
+            samples = listOf(HeartRateRecord.Sample(time = time, beatsPerMinute = bpm.toLong())),
+            metadata = Metadata.manualEntry(
+                device = device ?: Device(type = Device.TYPE_PHONE),
+                clientRecordId = bpPulseClientRecordId(bpClientRecordId),
+                clientRecordVersion = clientRecordVersion,
+            ),
+        )
+    }
+
+    /** Rewrites the reading's pulse under its client id, or removes it when the edit cleared the pulse. */
+    private suspend fun writePulseOf(bpClientRecordId: String, request: VitalsMeasurementWriteRequest, device: Device?) {
+        val bpm = request.bpPulseBpm
+        if (bpm == null) {
+            deletePulseOf(bpClientRecordId)
+            return
+        }
+        val pulse = pulseRecord(bpClientRecordId, request.time, bpm, device, clientRecordVersion = Instant.now().toEpochMilli())
+        support.client().insertRecords(listOf(pulse))
+    }
+
+    /** A reading without a pulse record is left as it is; missing heart rate write access keeps the reading too. */
+    private suspend fun deletePulseOf(bpClientRecordId: String) {
+        try {
+            support.client().deleteRecords(
+                recordType = HeartRateRecord::class,
+                recordIdsList = emptyList(),
+                clientRecordIdsList = listOf(bpPulseClientRecordId(bpClientRecordId)),
+            )
+        } catch (error: SecurityException) {
+            Log.w(TAG, "The pulse of a reading was left behind: heart rate write access is missing", error)
+        }
+    }
+
+    suspend fun readVitalsMeasurementEntry(type: VitalsMeasurementType, id: String): VitalsMeasurementEntry? =
+        support.withNullableLogging("readVitalsMeasurementEntry[$type][$id]") {
+            val record = support.client().readRecord(type.recordType, id).record
+            record.toVitalsMeasurementEntry(isOpenVitalsRecord(record.metadata.dataOrigin.packageName, appPackageName))
+        }
+
+    suspend fun updateVitalsMeasurementEntry(id: String, request: VitalsMeasurementWriteRequest) =
+        withContext(Dispatchers.IO) {
+            validateVitalsMeasurement(request)
+
+            val existing = support.client().readRecord(request.type.recordType, id).record
+            existing.requireOpenVitalsOrigin(appPackageName)
+            val device = existing.metadata.device ?: Device(type = Device.TYPE_PHONE)
+
+            // Blood pressure carries its meal context and pulse in the clientRecordId, so an
+            // edit is an upsert: same id replaces, a new id inserts first and
+            // deletes the old after, so a failure never loses the reading.
+            val existingClientRecordId = existing.metadata.clientRecordId
+            if (request.type == VitalsMeasurementType.BLOOD_PRESSURE && existingClientRecordId != null) {
+                val newClientRecordId = existingClientRecordId
+                    .withBpMealContext(request.bpMealContext)
+                    .withBpPulse(request.bpPulseBpm)
+                val replacement = request.toRecord(
+                    Metadata.manualEntry(
+                        clientRecordId = newClientRecordId,
+                        clientRecordVersion = Instant.now().toEpochMilli(),
+                        device = device,
+                    ),
+                )
+                support.client().insertRecords(listOf(replacement))
+                writePulseOf(existingClientRecordId, request, existing.metadata.device)
+                if (newClientRecordId != existingClientRecordId) {
+                    support.client().deleteRecords(
+                        recordType = BloodPressureRecord::class,
+                        recordIdsList = listOf(existing.metadata.id),
+                        clientRecordIdsList = emptyList(),
+                    )
+                }
+                return@withContext
+            }
+
+            // A reading without a client id (an imported one) is edited in place and cannot
+            // carry a pulse: the pulse record is keyed on the reading's client id.
+            val record = request.toRecord(Metadata.manualEntryWithId(id = id, device = device))
+            support.client().updateRecords(listOf(record))
+        }
+
+    suspend fun deleteVitalsMeasurementEntry(type: VitalsMeasurementType, id: String) = withContext(Dispatchers.IO) {
+        val existing = support.client().readRecord(type.recordType, id).record
+        existing.requireOpenVitalsOrigin(appPackageName)
+        support.client().deleteRecords(
+            recordType = type.recordType,
+            recordIdsList = listOf(existing.metadata.id),
+            clientRecordIdsList = emptyList(),
+        )
+        if (type == VitalsMeasurementType.BLOOD_PRESSURE) {
+            existing.metadata.clientRecordId?.let { deletePulseOf(it) }
+        }
+    }
+
+    private fun validateVitalsMeasurement(request: VitalsMeasurementWriteRequest) {
+        when (request.type) {
+            VitalsMeasurementType.BLOOD_PRESSURE -> {
+                val diastolic = requireNotNull(request.secondaryValue) {
+                    "Blood pressure requires systolic and diastolic values."
+                }
+                require(request.value >= MinSystolicMmHg && request.value <= MaxSystolicMmHg) {
+                    "Systolic blood pressure must be between ${MinSystolicMmHg.toInt()} and ${MaxSystolicMmHg.toInt()} mmHg."
+                }
+                require(diastolic >= MinDiastolicMmHg && diastolic <= MaxDiastolicMmHg) {
+                    "Diastolic blood pressure must be between ${MinDiastolicMmHg.toInt()} and ${MaxDiastolicMmHg.toInt()} mmHg."
+                }
+                require(request.value > diastolic) {
+                    "Systolic blood pressure must be higher than diastolic blood pressure."
+                }
+                request.bpPulseBpm?.let { pulse ->
+                    require(pulse in MinPulseBpm..MaxPulseBpm) {
+                        "Pulse must be between $MinPulseBpm and $MaxPulseBpm bpm."
+                    }
+                }
+            }
+            VitalsMeasurementType.SPO2 -> require(request.value > 0.0 && request.value <= MaxPercent) {
+                "SpO2 must be greater than 0% and no more than ${MaxPercent.toInt()}%."
+            }
+            VitalsMeasurementType.RESPIRATORY_RATE -> require(request.value > 0.0 && request.value <= MaxRespiratoryRate) {
+                "Respiratory rate must be greater than 0 and no more than ${MaxRespiratoryRate.toInt()} breaths/min."
+            }
+            VitalsMeasurementType.BODY_TEMPERATURE -> require(
+                request.value > 0.0 && request.value <= MaxBodyTemperatureCelsius
+            ) {
+                "Body temperature must be greater than 0 C and no more than ${MaxBodyTemperatureCelsius.toInt()} C."
+            }
+            // Health Connect's own validation range for RMSSD.
+            VitalsMeasurementType.HRV -> require(
+                request.value >= MinHrvMillis && request.value <= MaxHrvMillis
+            ) {
+                "HRV must be between ${MinHrvMillis.toInt()} and ${MaxHrvMillis.toInt()} ms."
+            }
+            VitalsMeasurementType.BLOOD_GLUCOSE -> require(request.value > 0.0 && request.value <= MaxGlucoseMmolPerL) {
+                "Blood glucose must be greater than 0 and no more than ${MaxGlucoseMmolPerL.toInt()} mmol/L."
+            }
+            VitalsMeasurementType.VO2_MAX -> require(request.value > 0.0 && request.value <= MaxVo2Max) {
+                "VO2 max must be greater than 0 and no more than ${MaxVo2Max.toInt()} mL/kg/min."
+            }
+        }
+    }
+}
+
+private const val MinSystolicMmHg = 20.0
+private const val MaxSystolicMmHg = 200.0
+private const val MinDiastolicMmHg = 10.0
+private const val MaxDiastolicMmHg = 180.0
+private const val MinPulseBpm = 20
+private const val MaxPulseBpm = 300
+private const val MaxPercent = 100.0
+private const val MaxRespiratoryRate = 1000.0
+private const val MaxBodyTemperatureCelsius = 100.0
+private const val MinHrvMillis = 1.0
+private const val MaxHrvMillis = 200.0
+
+// Health Connect's own limits for the two records.
+private const val MaxGlucoseMmolPerL = 50.0
+private const val MaxVo2Max = 100.0
+
+/** Page size for the daily readers: the platform maximum, cutting round trips fivefold. */
+private const val DailyReadPageSize = 5000
+
+private fun List<Double>.averageOrNull(): Double? =
+    takeIf { it.isNotEmpty() }?.average()
+
+private const val TAG = "VitalsHealthReader"

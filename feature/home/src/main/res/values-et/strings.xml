@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_section_watches">Kellad</string>
+    <string name="home_section_scale">Kaal</string>
+    <string name="home_section_app">Rakendus</string>
+    <string name="home_settings">Seaded</string>
+    <string name="home_settings_body">Kehaprofiil, juurdepääs teavitustele, teave</string>
+    <string name="home_detail_placeholder">Vali seade, et seda siin näha.</string>
+</resources>

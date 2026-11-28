@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Haven</string>
+    <string name="action_close">Sulge</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="privacy_policy_body_2">See rakendus ei laadi sinu terviseandmeid pilveteenusesse, ei sisalda reklaame ega jaga andmeid kolmandate osapooltega.</string>
+    <string name="privacy_policy_body_3">Haven ei ole meditsiiniseade ega diagnoosi, ravi, tervenda ega enneta ühtegi haigust ega terviseseisundit. See ei asenda kvalifitseeritud tervishoiutöötaja meditsiinilist nõuannet, diagnoosi ega ravi.</string>
+    <string name="screen_watch_notifications">Kella teavitused</string>
+    <string name="settings_watch_point_title">Saada punkt</string>
+    <string name="settings_watch_point_alias_label">Saada kella</string>
+    <string name="action_back">Tagasi</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">Seaded</string>
+    <string name="health_data_intro">Haven kirjutab Health Connecti selle, mille sinu seotud seade salvestas, ja loeb ainult seda, mida sünkroonimine vajab. Iga andmetüüp vajab sinu luba ja saad selle Health Connectis igal ajal tagasi võtta.</string>
+</resources>

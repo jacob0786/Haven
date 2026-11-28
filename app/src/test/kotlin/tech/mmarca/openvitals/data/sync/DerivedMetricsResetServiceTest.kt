@@ -1,0 +1,130 @@
+package tech.mmarca.openvitals.data.sync
+
+import android.content.Context
+import android.util.Log
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import tech.mmarca.healthcalculations.preferences.BodyEnergyCalibration
+import tech.mmarca.healthcalculations.preferences.HeartZoneThresholds
+import tech.mmarca.openvitals.data.local.bodyenergy.FakeBodyEnergyTimelineDao
+import tech.mmarca.openvitals.data.repository.BodyEnergyTimelineStore
+import tech.mmarca.openvitals.data.repository.PreferencesRepository
+import tech.mmarca.openvitals.data.repository.inMemoryPreferences
+
+/** The reset leaves nothing to seed from, leaves everything the user typed, and kicks the rebuilds itself. */
+class DerivedMetricsResetServiceTest {
+
+    private val manualZones = HeartZoneThresholds(
+        zone1LowerBpm = 100,
+        zone2LowerBpm = 120,
+        zone3LowerBpm = 140,
+        zone4LowerBpm = 160,
+        zone5LowerBpm = 175,
+    )
+
+    private lateinit var dao: FakeBodyEnergyTimelineDao
+    private lateinit var store: BodyEnergyTimelineStore
+    private lateinit var prefs: PreferencesRepository
+    private lateinit var chainSync: BodyEnergyChainSyncService
+    private val rebuildOrder = mutableListOf<String>()
+    private var widgetRefreshes = 0
+
+    @Before
+    fun setUp() {
+        mockkStatic(Log::class)
+        every { Log.w(any(), any<String>(), any()) } returns 0
+        dao = FakeBodyEnergyTimelineDao()
+        store = BodyEnergyTimelineStore(dao)
+        prefs = inMemoryPreferences(
+            calibration = BodyEnergyCalibration(
+                manualZoneThresholdsBpm = manualZones,
+                useManualZones = true,
+                setupCompleted = true,
+                sleepChargeGain = 1.3,
+                activityDrainGain = 0.8,
+                basalDrainGain = 1.1,
+                stressDrainGain = 0.9,
+            ),
+        )
+        prefs.bodyEnergyGainsAlgorithmVersion = 11
+        prefs.bodyEnergyChainSeedMirror = "20600|62|55|1"
+        prefs.bodyEnergyPermissionSignature = 4242
+        chainSync = mockk { coEvery { syncAll(force = true) } answers { rebuildOrder += "chain" } }
+    }
+
+    @After
+    fun tearDown() {
+        unmockkStatic(Log::class)
+    }
+
+    private fun kotlinx.coroutines.test.TestScope.service() = DerivedMetricsResetService(
+        context = mockk<Context>(),
+        timelineStore = store,
+        preferencesRepository = prefs,
+        bodyEnergyChainSync = chainSync,
+        rebuildScope = this,
+        refreshWidgets = { widgetRefreshes++ },
+    )
+
+    @Test
+    fun `wipes the chain and its cursor`() = runTest {
+        store.writeGlobalSignature("v11|abc|def|ghi")
+        val service = service()
+
+        service.reset()
+
+        assertNull(store.storedGlobalSignature())
+        assertEquals(0, dao.countDays())
+    }
+
+    @Test
+    fun `learned tuning goes back to a fresh install but the user's own settings stay`() = runTest {
+        service().reset()
+
+        val calibration = prefs.bodyEnergyCalibration()
+        assertFalse(calibration.hasPersonalGains)
+        assertEquals(manualZones, calibration.manualZoneThresholdsBpm)
+        assertTrue(calibration.useManualZones)
+        assertTrue(calibration.setupCompleted)
+
+        assertEquals(0, prefs.bodyEnergyGainsAlgorithmVersion)
+        assertNull(prefs.bodyEnergyChainSeedMirror)
+        assertNull(prefs.bodyEnergyPermissionSignature)
+    }
+
+    @Test
+    fun `rebuilds the chain, forced, and repaints the widgets`() = runTest {
+        val service = service()
+
+        val rebuild = service.reset()
+        assertTrue(rebuildOrder.isEmpty())
+        advanceUntilIdle()
+        rebuild.join()
+
+        assertEquals(listOf("chain"), rebuildOrder)
+        assertEquals(1, widgetRefreshes)
+    }
+
+    @Test
+    fun `a failed rebuild still repaints the widgets`() = runTest {
+        coEvery { chainSync.syncAll(force = true) } throws IllegalStateException("rate limited")
+        val service = service()
+
+        service.reset().join()
+
+        assertEquals(emptyList<String>(), rebuildOrder)
+        assertEquals(1, widgetRefreshes)
+    }
+}

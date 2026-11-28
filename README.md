@@ -1,71 +1,65 @@
-# Haven — private health app for Galaxy Watch
+# Haven
 
-Haven shows your Galaxy Watch and phone health data with everything kept on your phone,
-encrypted, and with no internet access at all.
+A private health app for Android and Wear OS (Galaxy Watch). Everything stays on your phone:
+Haven has **no internet permission**, no account, no cloud and no analytics.
 
-## Requirements
-- Android 14 or newer (Galaxy phones on One UI 6 or later)
-- A screen lock (fingerprint, face, PIN, pattern or password)
-- Samsung Health with your Galaxy Watch paired, for watch data
+Haven 2 combines three projects into one app:
+
+- **[OpenVitals](https://github.com/Hale-MTU/OpenVitals)**: the dashboard: activity, sleep, heart,
+  readiness and recovery, body, nutrition, hydration, cycle, workouts, reports and more, built on
+  Android Health Connect.
+- **[OpenWatch](https://github.com/Hale-MTU/OpenWatch)**: the devices: a Wear OS watch app that
+  records heart rate, steps, sleep, HRV, workouts (and SpO2/skin temperature on Galaxy watches) and
+  sends them to the phone over a direct Bluetooth link, plus Garmin watches, Bluetooth heart-rate
+  straps and the Xiaomi S400 scale.
+- **Haven 1**: screenshot blocking, the phone pedometer, the camera pulse check and the import of
+  Haven 1 data.
+
+OpenVitals and OpenWatch are by Manuel Marcatili and licensed under the GNU AGPL v3, as is Haven.
+Their original READMEs are kept as `README-OpenVitals.md` and in `docs/`.
 
 ## Install
-1. Download the latest [`dist/Haven.apk`](https://raw.githubusercontent.com/jacob0786/haven/main/dist/Haven.apk) and tap it.
-2. When Android asks, allow your file manager or browser to install unknown apps.
-   Play Protect may say it doesn't recognise the developer, because this is your own app.
-   Choose **Install anyway**.
-3. Open Haven and tap **Create my private vault**, then unlock with your fingerprint or PIN.
 
-## Connect your Galaxy Watch
-1. Open **Samsung Health** → menu → **Settings** → **Health Connect**, and allow Samsung Health
-   to share your data (steps, heart rate, sleep, exercise and so on).
-2. In Haven, tap **Allow Haven to read health data** and switch on the data types you want.
-3. Haven syncs straight away and again every time you open it. Settings → **Sync now** forces a sync.
+### Phone (Android 8 or newer)
+1. Download [`dist/Haven.apk`](https://raw.githubusercontent.com/jacob0786/haven/main/dist/Haven.apk) and open it.
+2. Allow installing from your browser or file manager, then **Install** (Play Protect may warn that
+   it doesn't know the developer; choose *Install anyway*).
+3. Haven 2 installs over Haven 1 and keeps its app lock. In **Settings → Haven privacy and phone
+   sensors → Import your Haven 1 data**, move your old manual logs into Health Connect.
 
-Samsung Health syncs your watch to the phone, then shares that data with Health Connect.
-If something looks missing, open Samsung Health first so it pulls the latest from your watch.
+### Galaxy Watch (Wear OS 3 or newer)
+The watch app is [`dist/Haven-watch.apk`](https://raw.githubusercontent.com/jacob0786/haven/main/dist/Haven-watch.apk).
+A watch has no USB port, so it installs over Wi-Fi debugging:
+1. On the watch: Settings → About watch → Software → tap *Software version* five times.
+2. Settings → Developer options → turn on **ADB debugging** and **Wireless debugging**
+   (watch and computer/phone on the same Wi-Fi).
+3. From a computer with `adb`: `adb pair <pairing address> <code>`, then
+   `adb connect <address>` and `adb install Haven-watch.apk`.
+   Or use an on-phone ADB installer app that supports Wireless debugging.
+4. On the phone: Haven → Devices → **Add a watch** → Wear OS, and follow the steps.
 
-## Phone sensors (optional, in Settings → Phone sensors and the Log tab)
-- **Phone step counting**: background pedometer, every 15 minutes, even when Haven is closed.
-- **Camera pulse check**: fingertip over the rear camera and flash for 20 seconds.
-- **Heart-rate sensor**: used automatically on phones that have one.
+You can keep Samsung Health installed for its sleep stages, or rely on the Haven watch app alone.
 
-## Security model
-| Layer | Protection |
-|---|---|
-| Network | No INTERNET permission, so Android blocks every connection |
-| Storage | Each record AES-256-GCM encrypted and bound to its row |
-| Key | Data key wrapped by an Android Keystore key (StrongBox when available) that works only after biometric/PIN unlock and only while the phone is unlocked |
-| App lock | Locks 60 s after you leave; the key and decrypted data are wiped from memory |
-| Screen | Screenshots, screen recording and recents previews are blocked |
-| Backup | Android cloud/device-transfer backup disabled; your own backups use PBKDF2-SHA256 (600k) + AES-256-GCM |
-| Health Connect | Read-only: Haven never writes to or deletes your Samsung Health data |
+### Updates (over the air, with Haven staying offline)
+Install [Obtainium](https://github.com/ImranR98/Obtainium), tap **Add app** and paste
+`https://raw.githubusercontent.com/jacob0786/haven/main/dist/Haven.apk`. Obtainium checks the link
+and offers each new version. Every release is signed with the same key, so updates install over
+the top. Haven itself never goes online.
 
-If you remove or change your phone's screen lock, Android destroys Haven's key on purpose.
-Keep an encrypted backup (Settings → Create encrypted backup) so you can restore.
+## Privacy
+- No `INTERNET` permission in the phone or the watch app: Android blocks every connection.
+- Health data lives in Android Health Connect on your phone; app settings in app-private storage.
+- App lock (device unlock) on by default; screenshots allowed by default and blockable in Settings.
+- Android cloud backup is off. Exports happen only when you ask, to a place you choose.
+- Galaxy watch note: Samsung's on-watch Health Platform may check with Samsung whether an app may
+  use the SpO2 and skin-temperature sensors (not in Developer Mode). OpenWatch's documentation
+  found no sensor values uploaded. See `docs/PRIVACY-OpenWatch.md`.
 
-## Limits
-- Samsung-only features (Energy Score, ECG, BIA body composition, snore detection) are not shared
-  by Samsung Health with Health Connect, so no third-party app can show them.
-- The camera pulse check is a wellness spot check, not a medical device.
-- Readiness and sleep scores are Haven's own transparent formulas (see `logic/Scores.java`),
-  not Samsung's.
+## Build
+JDK 17, Android SDK (platform 37, build-tools 37.0.0), then:
 
-## Building from source
-No Gradle needed. Requirements: JDK 17+, Ubuntu packages `android-sdk-build-tools apksigner zipalign`,
-and `android.jar` for API 34 and 35 in `$HAVEN_SDK`.
+    ./gradlew :app:assembleRelease :wear:assembleRelease
+    scripts/haven-qa.sh app/build/outputs/apk/release/app-release.apk wear/build/outputs/apk/release/wear-release.apk
 
-    ./tools/build.sh   # produces build/Haven.apk
-    ./tools/qa.sh      # 34 QA checks: unit tests, API-level, network isolation, hardening, signing
-
-## Updates (over the air, with Haven staying offline)
-Haven has no internet permission, so it never checks for updates itself. Use
-[Obtainium](https://github.com/ImranR98/Obtainium), a free open-source updater:
-1. Install Obtainium (from its GitHub releases or F-Droid).
-2. Tap **Add app** and paste this direct link:
-   `https://raw.githubusercontent.com/jacob0786/haven/main/dist/Haven.apk`
-   Obtainium recognises it as a direct APK link. Tap **Add**.
-3. Obtainium checks the link periodically and offers an update whenever a newer Haven is
-   published there; tap **Update** to install it.
-
-Updates install over the existing app because every release is signed with the same key.
-The signing key is never stored in this repository.
+Release signing reads `OPENVITALS_RELEASE_*` (phone) and `OPENWATCH_RELEASE_*` (watch) environment
+variables; the key is never stored in this repository.

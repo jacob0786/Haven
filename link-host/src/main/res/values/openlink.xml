@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        SHA-256 of the signing certificates whose apps OpenWatch trusts over OpenLink without
+        asking: OpenVitals' release upload key and its Play app-signing key.
+        Lowercase hex, no colons. Anything else asks on the Connected apps screen.
+    -->
+    <string-array name="openlink_known_signers" translatable="false">
+        <!-- Haven release key: the dashboard and the device host are one app. -->
+        <item>39ebf3f66d9a4e40a7175cc10db33f79f4e7d7196784aa9d7048bacd8c92d18d</item>
+    </string-array>
+
+    <!--
+        The package names of OpenWatch's first-party OpenLink clients. One of these names under
+        a signer not listed above gets a warning on the Connected apps screen: another app may
+        be using the name.
+    -->
+    <string-array name="openlink_first_party_packages" translatable="false">
+        <item>app.haven.health</item>
+        <item>app.haven.health.debug</item>
+        <item>app.haven.health.ci</item>
+    </string-array>
+
+    <!--
+        The names those clients go by. Another app whose label carries one of them gets a
+        warning on the Connected apps screen: a label is the app's own choice.
+    -->
+    <string-array name="openlink_first_party_names" translatable="false">
+        <item>Haven</item>
+    </string-array>
+</resources>

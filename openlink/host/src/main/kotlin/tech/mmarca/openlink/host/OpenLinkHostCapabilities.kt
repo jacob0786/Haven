@@ -1,0 +1,66 @@
+package tech.mmarca.openlink.host
+
+import tech.mmarca.openlink.OpenLinkDevice
+import tech.mmarca.openlink.OpenLinkLiveSubscription
+import tech.mmarca.openlink.OpenLinkProfile
+import tech.mmarca.openlink.OpenLinkRecordingRequest
+import tech.mmarca.openlink.OpenLinkSettings
+
+/**
+ * What the host app implements. Every method is called on a binder thread, only for a
+ * caller trusted with the capability the method belongs to. They must return at once:
+ * read from memory, and hand anything slow (Bluetooth, Health Connect) to the app's own
+ * scope. Events go back through [OpenLinkHost]'s publish methods.
+ */
+interface OpenLinkHostCapabilities {
+    // profile
+    fun profile(): OpenLinkProfile
+    fun setProfile(caller: OpenLinkCaller, profile: OpenLinkProfile)
+
+    // devices
+    fun devices(): List<OpenLinkDevice>
+    fun requestSync(caller: OpenLinkCaller, deviceId: String)
+
+    // recording
+    fun startRecording(caller: OpenLinkCaller, request: OpenLinkRecordingRequest)
+    fun stopRecording(caller: OpenLinkCaller, sessionId: String)
+
+    /**
+     * Version 2, for a recorded workout only. The library passes on only what changes the
+     * workout: from its owner, not repeated, not older ([atMillis], the phone's clock) than the
+     * last change, which a pause or resume the host app reported counts as. The library takes a
+     * pause or resume it hands on as done: the host app reports the state the workout is in
+     * after each (`PAUSED` or `RECORDING`, at the time it learns it), also when the device did not
+     * take it, so a request that failed can be made again. A start for a
+     * recorded workout comes with a device id, once, unless the host app has reported nothing of
+     * it when the client replays it (then it comes again); a stop comes once, and the session stays
+     * the owner's until the host app reports `STOPPED` or `FAILED`: the host app must report one
+     * for every stop it is handed, also when the device is gone (`FAILED`, `not_connected`).
+     * Without it the library takes the workout as stopped by the host after 30 minutes and tells
+     * the owner; an end reported later still reaches the owner. Every report names the owner
+     * (`OpenLinkHost.publishRecordingState(state, caller.packageName)`). One workout per device
+     * (`busy`) is the host app's to check: only it knows its devices.
+     *
+     * Empty by default: a host app that offers no recorded workout has none to pause.
+     */
+    fun pauseRecording(caller: OpenLinkCaller, sessionId: String, atMillis: Long) = Unit
+    fun resumeRecording(caller: OpenLinkCaller, sessionId: String, atMillis: Long) = Unit
+
+    // live
+    fun subscribeLive(caller: OpenLinkCaller, subscription: OpenLinkLiveSubscription)
+    fun unsubscribeLive(caller: OpenLinkCaller, sessionId: String)
+
+    // settings, version 3. A host that keeps none leaves both as they are.
+    /** The host's settings, each with its time. The library sends only valid ones. */
+    fun settings(): OpenLinkSettings = OpenLinkSettings.EMPTY
+
+    /**
+     * Settings the caller changed, already checked ([OpenLinkSettings.valid]) and never empty.
+     * The host app keeps the newer per key ([OpenLinkSettings.merge], what it holds passed
+     * through [OpenLinkSettings.valid] first) and then calls [OpenLinkHost.publishSettings] once
+     * it holds the result, even when nothing changed: that publish is the caller's answer. It may
+     * store and publish later, off the binder thread. If this throws, the library answers with
+     * [settings] as they are.
+     */
+    fun setSettings(caller: OpenLinkCaller, settings: OpenLinkSettings) = Unit
+}

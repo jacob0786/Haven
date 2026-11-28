@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Haven</string>
+    <string name="action_close">Закрыть</string>
+    <string name="unit_bpm">уд/мин</string>
+    <string name="privacy_policy_body_2">Это приложение не загружает данные о здоровье в облачный сервис, не содержит рекламы и не передаёт данные третьим сторонам.</string>
+    <string name="privacy_policy_body_3">Haven не является медицинским устройством и не предназначен для диагностики, лечения, излечения или профилактики заболеваний и состояний. Приложение не заменяет консультацию, диагностику или лечение у квалифицированного медицинского специалиста.</string>
+    <string name="screen_watch_notifications">Уведомления на часах</string>
+    <string name="settings_watch_point_title">Отправить точку</string>
+    <string name="settings_watch_point_alias_label">Отправить на часы</string>
+    <string name="action_back">Назад</string>
+    <string name="hc_setup_title">Health Connect</string>
+    <string name="settings_title">Настройки</string>
+    <string name="health_data_intro">Haven сохраняет в Health Connect то, что записало сопряжённое вами устройство, и читает только то, что нужно для синхронизации. Для каждого типа данных нужно ваше разрешение, и вы можете отозвать его в Health Connect в любое время.</string>
+</resources>
