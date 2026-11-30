@@ -186,6 +186,18 @@ fun HavenSettingsSection(modifier: Modifier = Modifier) {
                 body = "Fingertip over the rear camera and flash for 20 seconds. A spot check, not a medical device.",
             ) { context.startActivity(Intent(context, PulseCheckActivity::class.java)) }
 
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            ActionRow(
+                title = "Sleep accuracy check",
+                body = "Compares Haven's watch sleep stages with Samsung Health's, night by night.",
+            ) { context.startActivity(Intent(context, app.haven.health.sleep.SleepCompareActivity::class.java)) }
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            ActionRow(
+                title = "Snore detection",
+                body = "Phone by the bed listens for snoring overnight. Only counts are kept, never audio.",
+            ) { context.startActivity(Intent(context, app.haven.health.snore.SnoreActivity::class.java)) }
+
             if (legacy) {
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 ActionRow(

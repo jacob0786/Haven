@@ -150,6 +150,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <!-- Haven snore detection: audio is analysed in memory only, never stored. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -358,6 +361,20 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.OpenVitals">
+
+        <!-- Haven 2.2: sleep accuracy check and snore detection. -->
+        <activity
+            android:name="app.haven.health.sleep.SleepCompareActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpenVitals" />
+        <activity
+            android:name="app.haven.health.snore.SnoreActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OpenVitals" />
+        <service
+            android:name="app.haven.health.snore.SnoreService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- Haven: camera pulse check. -->
         <activity

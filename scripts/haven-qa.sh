@@ -50,6 +50,9 @@ done
 gate "phone: components"
 X=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$PHONE" 2>/dev/null)
 echo "$X" | grep -q "app.haven.health.ui.PulseCheckActivity" && pass "pulse check screen" || fail "pulse check missing"
+echo "$X" | grep -q "app.haven.health.sleep.SleepCompareActivity" && pass "sleep accuracy check screen" || fail "sleep accuracy check missing"
+echo "$X" | grep -A8 "app.haven.health.snore.SnoreService" | grep -q "foregroundServiceType" && pass "snore service is a microphone foreground service" || fail "snore service missing or untyped"
+echo "$X" | grep -A8 "app.haven.health.snore.SnoreService" | grep -q 'exported(0x01010010)=false' && pass "snore service not exported" || fail "snore service exported"
 echo "$X" | grep -A6 "app.haven.health.sync.StepJobService" | grep -q "BIND_JOB_SERVICE" && pass "Haven 1 job stub protected" || fail "job stub unprotected or missing"
 echo "$X" | grep -q "tech.mmarca.openwatch.MainActivity" && pass "Devices screen (OpenWatch) merged in" || fail "Devices screen missing"
 U=$(echo "$X" | grep -c "android.intent.action.VIEW_PERMISSION_USAGE")
@@ -58,6 +61,9 @@ U=$(echo "$X" | grep -c "android.intent.action.VIEW_PERMISSION_USAGE")
 gate "watch: Wear OS app"
 B=$("$BT/aapt2" dump badging "$WATCH" 2>/dev/null)
 echo "$B" | grep -q "android.hardware.type.watch" && pass "declares watch hardware" || fail "not a watch app"
+echo "$B" | grep -q "launchable-activity: name='app.haven.health.wear.HavenSensorsActivity'" && pass "ECG & body screen in the watch launcher" || fail "watch sensors screen missing"
+echo "$B" | grep -q "READ_ADDITIONAL_HEALTH_DATA" && pass "asks for Samsung's additional health data permission" || fail "additional health data permission missing"
+echo "$B" | grep -q "android.permission.INTERNET" && fail "watch has INTERNET" || pass "watch has no INTERNET"
 
 echo
 echo "QA result: $FAILS failed check(s)"
