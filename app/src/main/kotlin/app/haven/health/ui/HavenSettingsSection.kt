@@ -30,6 +30,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.StepsRecord
@@ -67,6 +70,22 @@ fun HavenSettingsSection(modifier: Modifier = Modifier) {
     var legacy by remember { mutableStateOf(LegacyImport.hasLegacyData(context)) }
     var importResult by remember { mutableStateOf<LegacyImport.Outcome?>(null) }
     var importing by remember { mutableStateOf(false) }
+    // null = this phone's Health Connect has no background-read grant; true/false = granted or not.
+    var bgRead by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(Unit) {
+        bgRead = runCatching {
+            val hc = HealthConnectClient.getOrCreate(context)
+            val available = hc.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND) ==
+                HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+            if (!available) null
+            else HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in hc.permissionController.getGrantedPermissions()
+        }.getOrNull()
+    }
+    val bgReadLauncher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
+        val ok = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND in granted
+        bgRead = ok
+        if (ok) tech.mmarca.openvitals.features.homewidgets.refreshPlacedHomeWidgets(context)
+    }
 
     fun enablePhoneSteps() {
         HavenPrefs.setPhoneStepsEnabled(context, true)
@@ -128,6 +147,18 @@ fun HavenSettingsSection(modifier: Modifier = Modifier) {
                 HavenPrefs.setBlockScreenshots(context, on)
                 blockShots = on
                 activity?.let(HavenPrefs::applyScreenshotPolicy)
+            }
+
+            bgRead?.let { on ->
+                ToggleRow(
+                    title = "Widget background updates",
+                    body = if (on) "Home-screen widgets refresh while Haven is closed."
+                    else "Allow Health Connect reads in the background so home-screen widgets stay current.",
+                    checked = on,
+                ) { want ->
+                    if (want) bgReadLauncher.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND))
+                    else Toast.makeText(context, "Turn this off in Health Connect → App permissions → Haven", Toast.LENGTH_LONG).show()
+                }
             }
 
             if (PhoneStepsWorker.hasSensor(context)) {

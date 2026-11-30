@@ -24,6 +24,8 @@ internal val HomeWidgetReceivers: List<Class<*>> = listOf(
     HomeCycleWidgetReceiver::class.java,
     HomeQuickBeverageWidgetReceiver::class.java,
     HomeQuickBeverageOneTapWidgetReceiver::class.java,
+    // Haven: today's steps and the week.
+    app.haven.health.widget.HavenStepsWidgetReceiver::class.java,
 )
 
 /** One tile's in-process refresh, per receiver. A test holds this to [HomeWidgetReceivers]. */
@@ -35,6 +37,7 @@ internal val HomeWidgetRefreshers: Map<Class<*>, suspend (Context, Int) -> Unit>
     HomeCycleWidgetReceiver::class.java to { context, id -> refreshHomeCycleWidget(context, id) },
     HomeQuickBeverageWidgetReceiver::class.java to { context, id -> refreshHomeQuickBeverageWidget(context, id) },
     HomeQuickBeverageOneTapWidgetReceiver::class.java to { context, id -> refreshHomeQuickBeverageWidget(context, id) },
+    app.haven.health.widget.HavenStepsWidgetReceiver::class.java to { context, id -> app.haven.health.widget.refreshHavenStepsWidget(context, id) },
 )
 
 /** Receivers whose tile comes from a Health Connect read. The beverage tiles come from preferences. */
@@ -44,6 +47,7 @@ internal val HealthConnectBackedWidgetReceivers: Set<Class<*>> = setOf(
     HomeBodyEnergyWidgetReceiver::class.java,
     HomeTodayVitalsWidgetReceiver::class.java,
     HomeCycleWidgetReceiver::class.java,
+    app.haven.health.widget.HavenStepsWidgetReceiver::class.java,
 )
 
 /**

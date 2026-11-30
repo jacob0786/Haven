@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="haven_steps_widget_label">Haven steps</string>
+    <string name="haven_steps_widget_description">Today\'s steps against your goal, and the last seven days.</string>
+    <string name="haven_steps_widget_preview_text">8,432 / 8,000</string>
+    <string name="haven_steps_widget_preview_week" translatable="false">▂▅▃▇▄▆█</string>
+</resources>
