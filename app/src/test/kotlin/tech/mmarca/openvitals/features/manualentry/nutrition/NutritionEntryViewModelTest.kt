@@ -336,7 +336,7 @@ class NutritionEntryViewModelTest {
     ) = NutritionEntry(
         time = time,
         mealType = 0,
-        name = "OpenVitals nutrition",
+        name = "Haven nutrition",
         energyKcal = values[NutritionNutrient.ENERGY],
         proteinGrams = values[NutritionNutrient.PROTEIN],
         carbsGrams = values[NutritionNutrient.TOTAL_CARBOHYDRATE],

@@ -25,7 +25,7 @@ fun buildCsvImportReport(
     /** Set for the app's own workout export, read through its plan instead of a mapping. */
     workouts: WorkoutImportPlan? = null,
 ): String = buildString {
-    appendLine("OpenVitals CSV import report")
+    appendLine("Haven CSV import report")
     appendLine("===========================")
     appendLine()
     appendLine("Outcome: ${outcomeLabel(result.outcome)}")

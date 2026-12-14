@@ -35,6 +35,15 @@ internal fun LazyListScope.settingsScreenContent(
                 )
             }
         }
+        SettingsSection.HAVEN -> {
+            item { SectionHeader(stringResource(section.titleRes)) }
+            item {
+                app.haven.health.ui.HavenSettingsSection(
+                    modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
+                )
+            }
+            item { SettingsCardSpacer() }
+        }
         SettingsSection.HEALTH_CONNECT -> healthConnectCards(section, state, viewModel, actions)
         SettingsSection.DEBUG_DIAGNOSTICS -> {
             if (BuildConfig.OPENVITALS_DIAGNOSTICS) {
@@ -84,10 +93,21 @@ private fun LazyListScope.settingsRootCards(actions: SettingsScreenActions, open
         .filter { BuildConfig.OPENVITALS_DIAGNOSTICS || it != SettingsSection.DEBUG_DIAGNOSTICS }
         .forEach { settingsSection ->
             item {
+                val context = androidx.compose.ui.platform.LocalContext.current
                 SettingsCategoryCard(
                     section = settingsSection,
-                    summary = if (settingsSection == SettingsSection.OPENWATCH) openWatchSummary?.let { openWatchStatusLine(it) } else null,
-                    onClick = { actions.onOpenSection(settingsSection) },
+                    summary = null,
+                    onClick = {
+                        if (settingsSection == SettingsSection.OPENWATCH) {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent().setClassName(context, "tech.mmarca.openwatch.MainActivity"),
+                                )
+                            }.onFailure { actions.onOpenSection(settingsSection) }
+                        } else {
+                            actions.onOpenSection(settingsSection)
+                        }
+                    },
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
@@ -99,7 +119,6 @@ private fun LazyListScope.settingsRootCards(actions: SettingsScreenActions, open
         SupportOpenVitalsCard(
             onOpenIssues = actions.onOpenIssues,
             onOpenDiscussion = actions.onOpenDiscussion,
-            onOpenSupport = actions.onOpenSupport,
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }
@@ -196,13 +215,6 @@ private fun LazyListScope.healthConnectCards(
         AppLockCard(
             enabled = state.appLockEnabled,
             onEnabledChange = viewModel::setAppLockEnabled,
-            modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
-        )
-    }
-    item { SettingsCardSpacer() }
-    // Haven: screenshots, phone sensors, the Haven 1 import and the credits.
-    item {
-        app.haven.health.ui.HavenSettingsSection(
             modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter),
         )
     }

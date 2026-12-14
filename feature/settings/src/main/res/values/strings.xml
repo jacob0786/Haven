@@ -5,9 +5,9 @@
     <string name="settings_notification_access_granted">Granted. Tap to change it in Android settings.</string>
     <string name="settings_about_version">Haven %1$s</string>
     <string name="settings_privacy_policy_body">What Haven reads, writes and keeps. Opens in the browser.</string>
-    <string name="settings_privacy_policy_url" translatable="false">https://github.com/Hale-MTU/Haven/blob/main/PRIVACY.md</string>
+    <string name="settings_privacy_policy_url" translatable="false">https://github.com/jacob0786/Haven/blob/main/PRIVACY.md</string>
     <string name="settings_privacy_policy_no_browser">No app on this phone can open the link. The policy is at %1$s</string>
-    <string name="settings_app_publisher" translatable="false">Hale · hale.ngo</string>
+    <string name="settings_app_publisher" translatable="false">Free software under the GNU AGPL v3 · includes code from OpenVitals and OpenWatch</string>
     <string name="settings_about_body">Open source under the AGPL-3.0-or-later. The watch, scale and sync code comes from Haven.</string>
     <string name="body_profile_title">Body profile</string>
     <string name="body_profile_settings_body">Birth year, sex, height and weight for the estimates</string>

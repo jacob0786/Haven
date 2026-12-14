@@ -12,7 +12,7 @@ import tech.mmarca.openvitals.data.local.OpenVitalsDatabase
 class ArchitectureDocTest {
 
     private val architecture = File("../docs/engineering/architecture.md").readText()
-    private val agents = File("../AGENTS.md").readText()
+    private val agents = File("../docs/engineering/AGENTS.md").readText()
 
     @Test
     fun `the architecture document lists every Room table`() {

@@ -194,7 +194,7 @@ class BodyViewModelTest {
         assertEquals(entries, vm.uiState.value.weightEntries)
     }
 
-    @Test fun `deleteBodyMeasurementEntry ignores weight not created by OpenVitals`() = runTest {
+    @Test fun `deleteBodyMeasurementEntry ignores weight not created by Haven`() = runTest {
         val entries = listOf(
             WeightEntry(
                 time = Instant.ofEpochSecond(1_000),

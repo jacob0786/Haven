@@ -135,6 +135,10 @@ internal fun NavGraphBuilder.settingsRoutes(
         DataSharingSettingsScreen(viewModel = hiltViewModel())
     }
 
+    composable(Screen.SettingsHaven.route) {
+        SettingsSectionScreen(SettingsSection.HAVEN)
+    }
+
     composable(Screen.SettingsHealthConnect.route) {
         SettingsSectionScreen(SettingsSection.HEALTH_CONNECT)
     }
@@ -152,6 +156,7 @@ internal fun NavGraphBuilder.settingsRoutes(
 
 private fun settingsSectionRoute(section: SettingsSection): String =
     when (section) {
+        SettingsSection.HAVEN -> Screen.SettingsHaven.route
         SettingsSection.DISPLAY -> Screen.SettingsDisplay.route
         SettingsSection.ACTIVITIES -> Screen.SettingsActivities.route
         SettingsSection.SENSORS -> Screen.SettingsSensors.route

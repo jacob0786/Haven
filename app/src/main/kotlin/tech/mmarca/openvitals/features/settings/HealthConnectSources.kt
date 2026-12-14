@@ -20,7 +20,8 @@ data class HealthConnectSource(
         const val UNKNOWN_PACKAGE = "unknown"
 
         private val FRIENDLY_NAMES = mapOf(
-            "tech.mmarca.openvitals" to "OpenVitals (this app)",
+            "app.haven.health" to "Haven (this app)",
+            "tech.mmarca.openvitals" to "OpenVitals",
             "com.sec.android.app.shealth" to "Samsung Health",
             "com.google.android.apps.healthdata" to "Health Connect",
             "com.google.android.apps.fitness" to "Google Fit",

@@ -4,7 +4,7 @@ import java.util.Collections
 import java.util.IdentityHashMap
 import tech.mmarca.openvitals.core.privacy.PrivacyRedactor
 
-internal const val CrashReportEmailRecipient = "hello@hale.ngo"
+internal const val CrashReportEmailRecipient = ""
 
 internal data class CrashReportAppInfo(
     val packageName: String,
@@ -70,7 +70,6 @@ internal object CrashReportEmail {
             "addresses, identifiers, file locations and dates masked and error messages masked whole."
 
     fun buildShareText(draft: CrashReportEmailDraft): String = buildString {
-        appendLine("To: $CrashReportEmailRecipient")
         appendLine("Subject: ${draft.subject}")
         appendLine()
         append(draft.body)
@@ -85,14 +84,14 @@ internal object CrashReportEmail {
     ): CrashReportEmailDraft {
         val hasCrash = savedCrashReport.isNotBlank()
         val subject = if (hasCrash) {
-            "OpenVitals crash report"
+            "Haven crash report"
         } else {
-            "OpenVitals issue report"
+            "Haven issue report"
         }
         return CrashReportEmailDraft(
             subject = subject,
             body = buildString {
-                appendLine("OpenVitals report")
+                appendLine("Haven report")
                 appendLine()
                 appendLine("Steps to reproduce:")
                 appendLine("1. ")
@@ -114,7 +113,7 @@ internal object CrashReportEmail {
                 appendLine("Health Connect calls this process (counts only):")
                 appendLine(healthConnectCalls.ifBlank { "none" }.emailSection())
                 appendLine()
-                appendLine("Last saved OpenVitals crash report:")
+                appendLine("Last saved Haven crash report:")
                 appendLine(savedCrashReport.ifBlank { "No crash in the last seven days." }.emailSection())
                 appendLine()
                 appendLine("Recent \"not responding\" records (stack traces only):")
@@ -133,7 +132,7 @@ internal object CrashReportEmail {
         diagnosticsLog: String,
         capturedAt: String,
     ): String = buildString {
-        appendLine("OpenVitals saved crash report")
+        appendLine("Haven saved crash report")
         appendLine("capturedAt=$capturedAt")
         appendLine("thread=$threadName")
         appendLine()

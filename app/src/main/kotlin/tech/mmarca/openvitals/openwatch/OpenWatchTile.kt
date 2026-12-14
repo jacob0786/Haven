@@ -27,7 +27,7 @@ data class OpenWatchTileDisplay(
 internal fun openWatchTile(status: OpenLinkStatus, devices: List<OpenLinkDevice>): OpenWatchTileDisplay? {
     val state = (status as? OpenLinkStatus.Connected)?.state ?: return null
     if (state.trust == OpenLinkTrust.PENDING) {
-        return OpenWatchTileDisplay(deviceId = null, name = "OpenWatch", awaitingConsent = true)
+        return OpenWatchTileDisplay(deviceId = null, name = "Watch", awaitingConsent = true)
     }
     if (!state.isTrusted) return null
     // Kinds are an open set: a scale, and a kind newer than this app, have no place on the tile.

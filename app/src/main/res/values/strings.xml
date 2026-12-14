@@ -2149,11 +2149,11 @@
     <string name="privacy_reconsent_action">Review policy</string>
     <string name="privacy_reconsent_no_browser">No app on this phone can open the link. The policy is at %1$s</string>
     <!-- OpenWatch move notice (ui/components) -->
-    <string name="openwatch_move_title">Watches and scales moved to Haven</string>
-    <string name="openwatch_move_body">Garmin and Wear OS watches and the Xiaomi scale now sync through Haven, a separate app from the same project. Haven keeps the dashboard and reads everything Haven writes to Health Connect, so the app is smaller and faster to open.\n\nTo keep syncing a watch or scale, install Haven and pair it there. Nothing you recorded is lost: it stays in Health Connect.</string>
-    <string name="openwatch_move_action_get">Get Haven</string>
+    <string name="openwatch_move_title">Watches and devices</string>
+    <string name="openwatch_move_body">Pair your watch, heart rate strap or scale in Watches and devices.</string>
+    <string name="openwatch_move_action_get">Open</string>
     <string name="openwatch_move_no_browser">No app on this phone can open the link. Haven is at %1$s</string>
-    <string name="openwatch_url" translatable="false">https://github.com/Hale-MTU/Haven</string>
+    <string name="openwatch_url" translatable="false">https://github.com/jacob0786/Haven</string>
     <string name="settings_debug_logs_title">Diagnostics logs</string>
     <string name="settings_debug_logs_body">Share or save Haven logs as a text file. Every line is kept so Health Connect and sync issues can be traced; device addresses, identifiers, file locations, dates and error details are masked. Read it before you share it.</string>
     <string name="settings_debug_logs_share">Share logs</string>
@@ -2163,7 +2163,7 @@
     <string name="settings_debug_logs_saved">Debug logs saved</string>
     <string name="settings_debug_logs_save_failed">Could not save diagnostics logs</string>
     <string name="settings_privacy_policy_link">View privacy policy</string>
-    <string name="settings_privacy_policy_url" translatable="false">https://github.com/Hale-MTU/Haven/blob/main/PRIVACY.md</string>
+    <string name="settings_privacy_policy_url" translatable="false">https://github.com/jacob0786/Haven/blob/main/PRIVACY.md</string>
     <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_body">Require device unlock to open Haven.</string>
     <string name="app_lock_locked_title">Haven is locked</string>
@@ -2649,7 +2649,7 @@
     <string name="settings_offline_maps_import_notification_text_with_percent">%1$s • %2$d%%.</string>
     <string name="settings_offline_maps_help_prompt">Do you want to learn how to add offline maps? Go to:</string>
     <string name="settings_offline_maps_help_link">Open offline maps guide</string>
-    <string name="settings_offline_maps_help_url" translatable="false">https://docs.hale.ngo/openvitals/how-to/offline-maps/</string>
+    <string name="settings_offline_maps_help_url" translatable="false">https://github.com/jacob0786/Haven</string>
     <string name="settings_elevation_title">Elevation correction</string>
     <string name="settings_elevation_body">Replace the altitude in imported GPX, TCX, KML and FIT files, in watch activities, and in activities recorded on this phone with values from elevation tiles stored here.</string>
     <string name="settings_elevation_toggle_title">Correct altitude from tiles</string>
@@ -2664,15 +2664,17 @@
     <string name="settings_elevation_tile_import_error">Tile import failed: %1$s</string>
     <string name="settings_elevation_help_prompt">Do you want to learn where to get elevation tiles? Go to:</string>
     <string name="settings_elevation_help_link">Open elevation tiles guide</string>
-    <string name="settings_elevation_help_url" translatable="false">https://docs.hale.ngo/openvitals/how-to/elevation-tiles/</string>
+    <string name="settings_elevation_help_url" translatable="false">https://github.com/jacob0786/Haven</string>
     <string name="section_support">Support</string>
-    <string name="settings_support_title">Support Haven</string>
-    <string name="settings_support_body">Report bugs, join community support discussions, or help fund ongoing development.</string>
+    <string name="settings_haven_group_title">Haven tools</string>
+    <string name="settings_haven_group_body">Sleep check, snore detection, pulse check, screenshots</string>
+    <string name="settings_support_title">Help and feedback</string>
+    <string name="settings_support_body">Found a bug or have an idea? Open an issue on GitHub. Haven never sends anything on its own.</string>
     <string name="settings_support_issues_action">Report an issue</string>
-    <string name="settings_support_discussion_action">Join Zulip discussions</string>
+    <string name="settings_support_discussion_action">View the source code</string>
     <string name="settings_support_action">Open Liberapay</string>
-    <string name="settings_support_discussion_url" translatable="false">https://openvitals.zulipchat.com/</string>
-    <string name="settings_support_url" translatable="false">https://liberapay.com/hale.mtu/donate</string>
+    <string name="settings_support_discussion_url" translatable="false">https://github.com/jacob0786/Haven</string>
+    <string name="settings_support_url" translatable="false">https://github.com/jacob0786/Haven/issues</string>
     <string name="crash_report_email_chooser_title">Email Haven report</string>
     <string name="crash_report_fallback_title">No email app found</string>
     <string name="crash_report_fallback_body">Copy the report or save it as a text file, then send it to %1$s later.</string>
@@ -2691,7 +2693,7 @@
     <string name="settings_privacy_read_only">Read-only except entries you explicitly log</string>
     <string name="settings_app_version">Version %1$s (%2$d)</string>
     <!-- The publisher under the version line; a name and an address, the same in every language. -->
-    <string name="settings_app_publisher" translatable="false">Hale · hale.ngo</string>
+    <string name="settings_app_publisher" translatable="false">Free software under the GNU AGPL v3 · includes code from OpenVitals and OpenWatch</string>
 
     <string name="detail_metrics">Metrics</string>
     <string name="detail_session_details">Session details</string>
@@ -3806,38 +3808,38 @@
         <item quantity="one">+%1$d more</item>
         <item quantity="other">+%1$d more</item>
     </plurals>
-    <string name="dashboard_openwatch_allow">Allow Haven in Haven</string>
-    <string name="settings_openwatch_group_title" translatable="false">Haven</string>
-    <string name="settings_openwatch_group_body">Your watches and scale, through the Haven app</string>
-    <string name="openwatch_status_not_installed">Not installed</string>
-    <string name="openwatch_status_unreachable">Installed, but Android did not let Haven connect</string>
+    <string name="dashboard_openwatch_allow">Tap to finish setting up your watch</string>
+    <string name="settings_openwatch_group_title" translatable="false">Watches and devices</string>
+    <string name="settings_openwatch_group_body">Galaxy Watch, Garmin, heart rate straps and scales</string>
+    <string name="openwatch_status_not_installed">Not set up</string>
+    <string name="openwatch_status_unreachable">The watch service did not start. Reopen Haven.</string>
     <string name="openwatch_status_connecting">Connecting…</string>
-    <string name="openwatch_status_unknown_signer">Installed, but not signed by the Haven project</string>
+    <string name="openwatch_status_unknown_signer">A different build is installed</string>
     <string name="openwatch_unknown_signer_body">An app is installed under Haven\'s name, but it was not signed by the Haven project. Haven has sent it nothing. If you connect, it receives your body profile and can send heart rate into your recordings. Connect only if you built or installed it yourself and trust where it came from.</string>
     <string name="openwatch_unknown_signer_key">Its signing key (SHA-256): %1$s</string>
     <string name="openwatch_unknown_signer_connect">Connect anyway</string>
-    <string name="openwatch_status_waiting">Waiting for approval in Haven</string>
-    <string name="openwatch_status_blocked">Blocked in Haven</string>
+    <string name="openwatch_status_waiting">Waiting for your approval</string>
+    <string name="openwatch_status_blocked">Blocked</string>
     <string name="openwatch_status_connected">Connected</string>
     <string name="openwatch_status_connected_devices">Connected · %1$s</string>
-    <string name="openwatch_not_installed_body">Haven pairs your Garmin or Wear OS watch and your scale, writes what they record to Health Connect, and lends Haven a watch\'s heart rate while you record.</string>
-    <string name="openwatch_unreachable_body">This Haven is older than the connection Haven uses. Update Haven; if it still does not connect, reinstall Haven.</string>
-    <string name="openwatch_waiting_body">Haven asks you to allow Haven before it shares anything.</string>
-    <string name="openwatch_open_consent">Open Haven to approve</string>
-    <string name="openwatch_blocked_body">Unblock Haven on Haven\'s Connected apps screen.</string>
-    <string name="openwatch_open">Open Haven</string>
-    <string name="openwatch_cannot_open">Haven could not be opened</string>
+    <string name="openwatch_not_installed_body">Pair your Galaxy Watch, Garmin watch or scale in Watches and devices. What they record is saved to Health Connect.</string>
+    <string name="openwatch_unreachable_body">Close Haven and open it again. If it still does not connect, reinstall the latest version.</string>
+    <string name="openwatch_waiting_body">Approve the connection to share your watches with the dashboard.</string>
+    <string name="openwatch_open_consent">Approve</string>
+    <string name="openwatch_blocked_body">Unblock it on the Connected apps screen in Watches and devices.</string>
+    <string name="openwatch_open">Open Watches and devices</string>
+    <string name="openwatch_cannot_open">Watches and devices could not be opened</string>
     <string name="openwatch_profile_synced">Body profile last synced %1$s</string>
     <string name="openwatch_profile_not_synced">Body profile not synced yet</string>
-    <string name="openwatch_profile_not_shared">Haven does not share the body profile with Haven</string>
+    <string name="openwatch_profile_not_shared">Your body profile is not shared with your watch</string>
     <string name="openwatch_devices_title">Watches it sees</string>
-    <string name="openwatch_devices_not_allowed">Haven does not show Haven your watches</string>
-    <string name="openwatch_no_devices">No watch or scale is paired in Haven</string>
+    <string name="openwatch_devices_not_allowed">Your watches are not shared with the dashboard</string>
+    <string name="openwatch_no_devices">No watch or scale is paired yet</string>
     <string name="openwatch_device_connected">Connected</string>
     <string name="openwatch_device_disconnected">Not connected</string>
     <string name="openwatch_device_unknown">Connection unknown</string>
-    <string name="openwatch_allowed_title">What Haven allows</string>
-    <string name="openwatch_allowed_hint">Change what Haven may do on Haven\'s Connected apps screen.</string>
+    <string name="openwatch_allowed_title">What is shared</string>
+    <string name="openwatch_allowed_hint">Change this on the Connected apps screen in Watches and devices.</string>
     <string name="openwatch_allowed">Allowed</string>
     <string name="openwatch_not_allowed">Not allowed</string>
     <string name="openwatch_capability_devices">See your watches and scale, and start a sync</string>
@@ -3845,8 +3847,8 @@
     <string name="openwatch_capability_recording">Keep your watch streaming while you record</string>
     <string name="openwatch_capability_live">Use your watch\'s heart rate while you record</string>
     <string name="openwatch_just_now">just now</string>
-    <string name="body_profile_openwatch_synced">Kept in sync with Haven</string>
-    <string name="body_profile_openwatch_synced_updated">Kept in sync with Haven · updated %1$s</string>
+    <string name="body_profile_openwatch_synced">Shared with your watch</string>
+    <string name="body_profile_openwatch_synced_updated">Shared with your watch · updated %1$s</string>
     <string name="openwatch_profile_sync_now">Sync body profile now</string>
     <string name="openwatch_profile_nothing_to_sync">Enter your body profile in Settings, Body profile first</string>
     <string name="activity_heart_rate_zones_title">Heart rate zones</string>

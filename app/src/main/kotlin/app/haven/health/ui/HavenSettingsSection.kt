@@ -25,6 +25,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -129,90 +134,94 @@ fun HavenSettingsSection(modifier: Modifier = Modifier) {
         startImport()
     }
 
-    OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text("Haven privacy and phone sensors", style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "Haven has no internet access. Your data stays on this phone.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            ToggleRow(
-                title = "Block screenshots",
-                body = if (blockShots) "Screenshots and screen recording of Haven are blocked." else "Screenshots of Haven are allowed.",
-                checked = blockShots,
-            ) { on ->
-                HavenPrefs.setBlockScreenshots(context, on)
-                blockShots = on
-                activity?.let(HavenPrefs::applyScreenshotPolicy)
-            }
-
-            bgRead?.let { on ->
-                ToggleRow(
-                    title = "Widget background updates",
-                    body = if (on) "Home-screen widgets refresh while Haven is closed."
-                    else "Allow Health Connect reads in the background so home-screen widgets stay current.",
-                    checked = on,
-                ) { want ->
-                    if (want) bgReadLauncher.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND))
-                    else Toast.makeText(context, "Turn this off in Health Connect → App permissions → Haven", Toast.LENGTH_LONG).show()
+    Column(modifier.fillMaxWidth()) {
+        OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Tools", style = MaterialTheme.typography.titleSmall)
+                ActionRow(
+                    title = "Sleep accuracy check",
+                    body = "See how closely Haven's sleep stages match Samsung Health's, night by night.",
+                ) { context.startActivity(Intent(context, app.haven.health.sleep.SleepCompareActivity::class.java)) }
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                ActionRow(
+                    title = "Snore detection",
+                    body = "Leave your phone by the bed overnight. Only counts are kept, never audio.",
+                ) { context.startActivity(Intent(context, app.haven.health.snore.SnoreActivity::class.java)) }
+                HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                ActionRow(
+                    title = "Pulse check",
+                    body = "Cover the rear camera and flash with a fingertip for 20 seconds.",
+                ) { context.startActivity(Intent(context, PulseCheckActivity::class.java)) }
+                if (legacy) {
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    ActionRow(
+                        title = if (importing) "Importing your Haven 1 data…" else "Import your Haven 1 data",
+                        body = "Moves water, weight, blood pressure, glucose, pulse checks and phone steps from Haven 1 into Health Connect.",
+                    ) { if (!importing) importPermsLauncher.launch(LegacyImport.writePermissions) }
                 }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "These are wellness readings, not medical measurements.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+        }
 
-            if (PhoneStepsWorker.hasSensor(context)) {
+        Spacer(Modifier.height(12.dp))
+
+        OpenVitalsCard(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Privacy and phone sensors", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Haven has no internet access. Your data stays on this phone.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
                 ToggleRow(
-                    title = "Phone step counting",
-                    body = "Counts steps with the phone's pedometer every 15 minutes and saves them to Health Connect.",
-                    checked = phoneSteps,
+                    title = "Block screenshots",
+                    body = if (blockShots) "Screenshots and screen recordings of Haven are blocked." else "Screenshots of Haven are allowed.",
+                    checked = blockShots,
                 ) { on ->
-                    if (on) {
-                        if (context.checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED) {
-                            hcStepsLauncher.launch(setOf(HealthPermission.getWritePermission(StepsRecord::class)))
+                    HavenPrefs.setBlockScreenshots(context, on)
+                    blockShots = on
+                    activity?.let(HavenPrefs::applyScreenshotPolicy)
+                }
+
+                bgRead?.let { on ->
+                    ToggleRow(
+                        title = "Widget background updates",
+                        body = if (on) "Home screen widgets refresh while Haven is closed."
+                        else "Let widgets read Health Connect in the background so they stay current.",
+                        checked = on,
+                    ) { want ->
+                        if (want) bgReadLauncher.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND))
+                        else Toast.makeText(context, "Turn this off in Health Connect → App permissions → Haven", Toast.LENGTH_LONG).show()
+                    }
+                }
+
+                if (PhoneStepsWorker.hasSensor(context)) {
+                    ToggleRow(
+                        title = "Phone step counting",
+                        body = "Counts steps with the phone's pedometer and saves them to Health Connect every 15 minutes.",
+                        checked = phoneSteps,
+                    ) { on ->
+                        if (on) {
+                            if (context.checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED) {
+                                hcStepsLauncher.launch(setOf(HealthPermission.getWritePermission(StepsRecord::class)))
+                            } else {
+                                activityLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+                            }
                         } else {
-                            activityLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION)
+                            HavenPrefs.setPhoneStepsEnabled(context, false)
+                            PhoneStepsWorker.cancel(context)
+                            phoneSteps = false
                         }
-                    } else {
-                        HavenPrefs.setPhoneStepsEnabled(context, false)
-                        PhoneStepsWorker.cancel(context)
-                        phoneSteps = false
                     }
                 }
             }
-
-            ActionRow(
-                title = "Check your pulse with the camera",
-                body = "Fingertip over the rear camera and flash for 20 seconds. A spot check, not a medical device.",
-            ) { context.startActivity(Intent(context, PulseCheckActivity::class.java)) }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            ActionRow(
-                title = "Sleep accuracy check",
-                body = "Compares Haven's watch sleep stages with Samsung Health's, night by night.",
-            ) { context.startActivity(Intent(context, app.haven.health.sleep.SleepCompareActivity::class.java)) }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            ActionRow(
-                title = "Snore detection",
-                body = "Phone by the bed listens for snoring overnight. Only counts are kept, never audio.",
-            ) { context.startActivity(Intent(context, app.haven.health.snore.SnoreActivity::class.java)) }
-
-            if (legacy) {
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                ActionRow(
-                    title = if (importing) "Importing your Haven 1 data…" else "Import your Haven 1 data",
-                    body = "Moves the water, weight, blood pressure, glucose, pulse checks and phone steps you logged in Haven 1 into Health Connect.",
-                ) { if (!importing) importPermsLauncher.launch(LegacyImport.writePermissions) }
-            }
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text(
-                "Haven is built on OpenVitals and OpenWatch by Manuel Marcatili, free software under the " +
-                    "GNU Affero General Public License v3. Haven's source: github.com/jacob0786/haven",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 
@@ -259,7 +268,11 @@ fun HavenSettingsSection(modifier: Modifier = Modifier) {
 @Composable
 private fun ToggleRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 12.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -267,15 +280,26 @@ private fun ToggleRow(title: String, body: String, checked: Boolean, onChange: (
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        // The row carries the semantics; the switch only shows the state.
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
 @Composable
 private fun ActionRow(title: String, body: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-        Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(
+            Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

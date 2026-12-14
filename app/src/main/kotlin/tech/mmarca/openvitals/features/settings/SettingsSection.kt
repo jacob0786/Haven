@@ -7,6 +7,10 @@ enum class SettingsSection(
     @param:StringRes val titleRes: Int,
     @param:StringRes val summaryRes: Int,
 ) {
+    HAVEN(
+        titleRes = R.string.settings_haven_group_title,
+        summaryRes = R.string.settings_haven_group_body,
+    ),
     DISPLAY(
         titleRes = R.string.settings_display_group_title,
         summaryRes = R.string.settings_display_group_summary,

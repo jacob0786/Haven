@@ -24,7 +24,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import tech.mmarca.openvitals.R
-import tech.mmarca.openvitals.core.diagnostics.CrashReportEmailActivity
 import tech.mmarca.openvitals.core.diagnostics.PrivacySafeDebugLogExporter
 import tech.mmarca.openvitals.core.diagnostics.shareDebugDiagnosticsLog
 import tech.mmarca.openvitals.healthconnect.openHealthConnectPermissionSettings
@@ -112,7 +111,7 @@ fun SettingsScreen(
             openExternalUrl(privacyPolicyUrl)
         },
         onOpenIssues = {
-            context.startActivity(CrashReportEmailActivity.createIssueReportIntent(context))
+            openExternalUrl(supportUrl)
         },
         onOpenDiscussion = {
             openExternalUrl(discussionUrl)

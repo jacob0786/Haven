@@ -311,7 +311,7 @@ class HydrationViewModelTest {
         // Totals typed into the nutrition form: OpenVitals wrote them, but they are not a drink.
         val manualNutritionEntry = caffeineEntry.copy(
             time = start.plusSeconds(360),
-            name = "OpenVitals nutrition",
+            name = "Haven nutrition",
             nutrientValues = mapOf(NutritionNutrient.ENERGY to 2150.0, NutritionNutrient.PROTEIN to 120.0),
             id = "manual-nutrition",
             clientRecordId = "openvitals_manual_nutrition_1400_uuid",
@@ -461,7 +461,7 @@ class HydrationViewModelTest {
         coVerify(atLeast = 2) { repo.loadHydrationPeriod(any()) }
     }
 
-    @Test fun `deleteHydrationEntry ignores entries not created by OpenVitals`() = runTest {
+    @Test fun `deleteHydrationEntry ignores entries not created by Haven`() = runTest {
         val start = today.atStartOfDay(ZoneId.systemDefault()).plusHours(8).toInstant()
         val entry = HydrationEntry(
             startTime = start,

@@ -144,7 +144,7 @@ class OpenWatchLink @Inject constructor(
         }
         scope.launch {
             client.liveBatches.collect { batch ->
-                val name = client.devices.value.firstOrNull { it.id == batch.deviceId }?.displayName ?: "OpenWatch"
+                val name = client.devices.value.firstOrNull { it.id == batch.deviceId }?.displayName ?: "Watch"
                 batch.samples.filter { it.type == OpenLinkSampleType.HEART_RATE }.forEach { sample ->
                     sensors.acceptExternalHeartRate(
                         sourceId = SOURCE_PREFIX + batch.deviceId,

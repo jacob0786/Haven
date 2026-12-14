@@ -222,6 +222,7 @@ sealed class Screen(
     data object SettingsDeviceSync : Screen("settings/device_sync", R.string.settings_device_sync_group_title)
     data object SettingsOpenWatch : Screen("settings/openwatch", R.string.settings_openwatch_group_title)
     data object SettingsDataSharing : Screen("settings/data_sharing", R.string.settings_data_sharing_group_title)
+    data object SettingsHaven : Screen("settings/haven", R.string.settings_haven_group_title)
     data object SettingsHealthConnect : Screen("settings/health_connect", R.string.settings_health_connect_group_title)
     data object SettingsPermissions : Screen("settings/permissions", R.string.settings_health_connect_group_title)
     data object SettingsDebugDiagnostics : Screen("settings/debug_diagnostics", R.string.settings_debug_diagnostics_group_title)
@@ -306,6 +307,7 @@ sealed class Screen(
                 SettingsDeviceSync,
                 SettingsOpenWatch,
                 SettingsDataSharing,
+                SettingsHaven,
                 SettingsHealthConnect,
                 SettingsPermissions,
                 SettingsDebugDiagnostics,

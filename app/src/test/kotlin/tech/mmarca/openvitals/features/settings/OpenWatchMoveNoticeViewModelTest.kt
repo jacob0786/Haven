@@ -20,32 +20,16 @@ class OpenWatchMoveNoticeViewModelTest {
     private fun viewModel(preferences: FakePreferences) = OpenWatchMoveNoticeViewModel(preferences, cleaner)
 
     @Test
-    fun `an install onboarded before the move sees the notice once`() = runTest {
+    fun `Haven never shows the move notice, since watches are part of this app`() = runTest {
         val preferences = FakePreferences(onboardingDone = true)
 
-        val vm = viewModel(preferences)
-
-        assertThat(vm.visible.value).isTrue()
+        assertThat(viewModel(preferences).visible.value).isFalse()
     }
 
     @Test
     fun `a fresh install still in onboarding does not see it`() = runTest {
         val preferences = FakePreferences(onboardingDone = false)
 
-        assertThat(viewModel(preferences).visible.value).isFalse()
-    }
-
-    @Test
-    fun `dismissing records the flag, hides the notice and cleans up`() = runTest {
-        val preferences = FakePreferences(onboardingDone = true)
-        val vm = viewModel(preferences)
-
-        vm.onDismissed()
-
-        assertThat(vm.visible.value).isFalse()
-        assertThat(preferences.openWatchMoveNoticeSeen).isTrue()
-        coVerify(exactly = 1) { cleaner.clean() }
-        // The next launch starts hidden.
         assertThat(viewModel(preferences).visible.value).isFalse()
     }
 

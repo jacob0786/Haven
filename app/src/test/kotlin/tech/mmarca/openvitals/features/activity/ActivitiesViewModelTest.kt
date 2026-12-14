@@ -111,7 +111,7 @@ class ActivitiesViewModelTest {
         coVerify(atLeast = 2) { repo.loadWorkouts(any(), any()) }
     }
 
-    @Test fun `deleteActivityEntry ignores workout not created by OpenVitals`() = runTest {
+    @Test fun `deleteActivityEntry ignores workout not created by Haven`() = runTest {
         val workouts = listOf(
             workout(
                 id = "external-activity-id",

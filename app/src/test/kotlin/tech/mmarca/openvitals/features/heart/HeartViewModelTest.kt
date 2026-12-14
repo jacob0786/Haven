@@ -297,7 +297,7 @@ class HeartViewModelTest {
         coVerify { vitalsRepo.loadVitalsPeriod(any(), VitalsPeriodMetric.BLOOD_PRESSURE, RefreshMode.FORCE) }
     }
 
-    @Test fun `deleteVitalsMeasurementEntry ignores blood pressure not created by OpenVitals`() = runTest {
+    @Test fun `deleteVitalsMeasurementEntry ignores blood pressure not created by Haven`() = runTest {
         val entries = listOf(
             BloodPressureEntry(
                 time = Instant.ofEpochSecond(1_000),

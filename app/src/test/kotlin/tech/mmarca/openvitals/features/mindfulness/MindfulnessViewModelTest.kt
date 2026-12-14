@@ -229,7 +229,7 @@ class MindfulnessViewModelTest {
         coVerify(atLeast = 2) { repo.loadMindfulnessPeriod(any()) }
     }
 
-    @Test fun `deleteMindfulnessSessionEntry ignores sessions not created by OpenVitals`() = runTest {
+    @Test fun `deleteMindfulnessSessionEntry ignores sessions not created by Haven`() = runTest {
         val now = Instant.now()
         val sessions = listOf(
             MindfulnessSession(

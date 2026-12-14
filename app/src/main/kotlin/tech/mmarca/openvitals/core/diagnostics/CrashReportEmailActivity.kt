@@ -69,7 +69,6 @@ class CrashReportEmailActivity : AppCompatActivity() {
     private fun openEmailDraft(draft: CrashReportEmailDraft): Boolean {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.fromParts("mailto", CrashReportEmailRecipient, null)
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(CrashReportEmailRecipient))
             putExtra(Intent.EXTRA_SUBJECT, draft.subject)
             putExtra(Intent.EXTRA_TEXT, draft.body)
         }

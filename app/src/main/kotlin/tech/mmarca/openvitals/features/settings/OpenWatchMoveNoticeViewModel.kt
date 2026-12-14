@@ -23,9 +23,8 @@ class OpenWatchMoveNoticeViewModel @Inject constructor(
     private val cleaner: LegacyDeviceDataCleaner,
 ) : ViewModel() {
 
-    private val _visible = MutableStateFlow(
-        preferences.onboardingDone && !preferences.openWatchMoveNoticeSeen,
-    )
+    // Haven: watches and scales are part of this app, so there is no move to announce.
+    private val _visible = MutableStateFlow(false)
     val visible: StateFlow<Boolean> = _visible.asStateFlow()
 
     fun onDismissed() {

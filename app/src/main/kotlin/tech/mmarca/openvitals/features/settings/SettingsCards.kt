@@ -211,6 +211,7 @@ internal fun SettingsCategoryCard(
 
 internal val SettingsSection.icon: ImageVector
     get() = when (this) {
+        SettingsSection.HAVEN -> Icons.Outlined.HealthAndSafety
         SettingsSection.DISPLAY -> Icons.Outlined.Settings
         SettingsSection.ACTIVITIES -> Icons.AutoMirrored.Outlined.DirectionsRun
         SettingsSection.SENSORS -> Icons.Outlined.Bluetooth
@@ -2899,7 +2900,6 @@ internal fun DebugDiagnosticsCard(
 internal fun SupportOpenVitalsCard(
     onOpenIssues: () -> Unit,
     onOpenDiscussion: () -> Unit,
-    onOpenSupport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OpenVitalsCard(modifier = modifier.fillMaxWidth()) {
@@ -2938,11 +2938,6 @@ internal fun SupportOpenVitalsCard(
             SupportLinkButton(
                 labelRes = R.string.settings_support_discussion_action,
                 onClick = onOpenDiscussion,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            SupportLinkButton(
-                labelRes = R.string.settings_support_action,
-                onClick = onOpenSupport,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }

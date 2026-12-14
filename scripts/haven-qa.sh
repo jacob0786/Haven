@@ -58,6 +58,10 @@ echo "$X" | grep -q "tech.mmarca.openwatch.MainActivity" && pass "Devices screen
 U=$(echo "$X" | grep -c "android.intent.action.VIEW_PERMISSION_USAGE")
 [ "$U" -eq 1 ] && pass "one Health Connect privacy-policy handler" || fail "$U privacy-policy handlers"
 
+gate "phone: publish-ready"
+if unzip -p "$PHONE" 'classes*.dex' resources.arsc 2>/dev/null | strings -e S -n 6 | grep -qiE "zulipchat|liberapay\.com|hello@hale|Hale-MTU/Haven|docs\.hale\.ngo"; then fail "upstream support links or email still in the APK"; else pass "no upstream support links or email"; fi
+unzip -p "$PHONE" resources.arsc 2>/dev/null | strings -n 6 | grep -q "jacob0786/Haven" && pass "help links point to Haven's repository" || fail "Haven repository link missing"
+
 gate "watch: Wear OS app"
 B=$("$BT/aapt2" dump badging "$WATCH" 2>/dev/null)
 echo "$B" | grep -q "android.hardware.type.watch" && pass "declares watch hardware" || fail "not a watch app"

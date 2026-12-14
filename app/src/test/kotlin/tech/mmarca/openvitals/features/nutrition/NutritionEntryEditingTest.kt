@@ -35,7 +35,7 @@ class NutritionEntryEditingTest {
 
     private fun entry(
         clientRecordId: String?,
-        name: String = "OpenVitals nutrition",
+        name: String = "Haven nutrition",
         isOpenVitals: Boolean = true,
         id: String = "record-1",
     ) = NutritionEntry(

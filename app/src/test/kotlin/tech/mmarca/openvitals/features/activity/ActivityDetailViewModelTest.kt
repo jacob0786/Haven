@@ -246,7 +246,7 @@ class ActivityDetailViewModelTest {
         assertEquals(ScreenError.Message("the write was rejected"), vm.uiState.value.error)
     }
 
-    @Test fun `deleteActivity ignores workout not created by OpenVitals`() = runTest {
+    @Test fun `deleteActivity ignores workout not created by Haven`() = runTest {
         val workout = workout(id = "activity-1", isOwnEntry = false)
         val repo = mockk<ActivityRepository>(relaxed = true)
         coEvery { repo.loadWorkout("activity-1") } returns workout

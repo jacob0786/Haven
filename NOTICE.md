@@ -1,13 +1,27 @@
 # Notices
 
-Haven is free software under the GNU Affero General Public License v3 (see `LICENSE`).
+Haven is free software under the GNU Affero General Public License v3. See `LICENSE`.
 
-It contains, modified:
-- OpenVitals, Copyright Manuel Marcatili, AGPL-3.0: https://github.com/Hale-MTU/OpenVitals
-- OpenWatch, Copyright Manuel Marcatili, AGPL-3.0: https://github.com/Hale-MTU/OpenWatch (`LICENSE-OpenWatch`)
-- openlink and health-calculations, Copyright Manuel Marcatili, AGPL-3.0 (their `LICENSE` files)
+## Included code
 
-Haven's changes (2026): one merged app (`:watchapp` holds OpenWatch's phone shell), the
-`app.haven.health` application id, Haven branding, the screenshot setting, the phone pedometer,
-the camera pulse check, the Haven 1 import, and a new watch-link UUID. Third-party notices are in
+Haven includes modified code from these projects, each under the GNU AGPL v3:
+
+- OpenVitals, copyright Manuel Marcatili: https://github.com/Hale-MTU/OpenVitals
+- OpenWatch, copyright Manuel Marcatili: https://github.com/Hale-MTU/OpenWatch
+- `openlink` and `health-calculations`, copyright Manuel Marcatili (see their `LICENSE` files)
+
+Haven's changes include merging the dashboard and the device app into one app, the
+`app.haven.health` application id and branding, the sleep accuracy check, snore detection, the
+camera pulse check, phone step counting, the screenshot setting, the steps widget, the Haven 1
+import, and the watch ECG and body composition screens.
+
+## Inspiration
+
+Parts of the manual-entry features were shaped by HydroTracker (hydration entry), CaffeineHealth
+(caffeine insights) and DailySitting (the mindfulness timer).
+
+## Sounds
+
+The mindfulness timer's bundled sounds are public domain or Creative Commons 0, by BambooBeast,
+inoshirodesign, midge-f, newagesoup, mellowarrior, nixonvote and Bigvegie. Sources are listed in
 `THIRD_PARTY_NOTICES.md`.
