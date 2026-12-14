@@ -30,6 +30,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import java.time.LocalDate
 import tech.mmarca.openvitals.R
+import tech.mmarca.openwatch.ui.navigation.rememberPageTransitions
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
 import tech.mmarca.openvitals.features.achievements.AchievementsScreen
@@ -256,6 +257,8 @@ fun AppNavigation(
         ?: Screen.titleResFor(currentRoute)?.let { stringResource(it) }
         ?: ""
 
+    val pageTransitions = rememberPageTransitions()
+
     OpenVitalsAdaptiveScaffold(
         title = topBarTitle,
         navigationDestinations = topLevelDestinations,
@@ -338,6 +341,23 @@ fun AppNavigation(
             navController = navController,
             startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
+            // Onboarding hands over to the app as a new page, not a deeper one.
+            enterTransition = {
+                if (initialState.destination.route == Screen.Onboarding.route) {
+                    pageTransitions.fadeThroughEnter
+                } else {
+                    pageTransitions.enter(this)
+                }
+            },
+            exitTransition = {
+                if (initialState.destination.route == Screen.Onboarding.route) {
+                    pageTransitions.fadeThroughExit
+                } else {
+                    pageTransitions.exit(this)
+                }
+            },
+            popEnterTransition = pageTransitions.popEnter,
+            popExitTransition = pageTransitions.popExit,
         ) {
             composable(Screen.Onboarding.route) {
                 val onboardingViewModel = hiltViewModel<OnboardingViewModel>()
