@@ -13,4 +13,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon :core:ui:compileDebugKotlin :watchapp:compileDebugKotlin :app:assembleDebug
+      - run: |
+          set -o pipefail
+          ./gradlew --no-daemon :core:ui:compileDebugKotlin :watchapp:compileDebugKotlin :app:assembleDebug 2>&1 | tee build.log || {
+            grep -E "^e: |What went wrong|^> |error:|FAILED|Could not|lock" build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+            exit 1
+          }
