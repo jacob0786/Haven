@@ -271,6 +271,8 @@ dependencies {
     // The OpenLink client, from the openlink/ submodule (a composite build).
     implementation("tech.mmarca.openlink:client")
     implementation(project(":domain"))
+    // The page transitions every NavHost in the app shares.
+    implementation(project(":core:ui"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
 

@@ -38,6 +38,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import tech.mmarca.openwatch.ui.navigation.rememberPageTransitions
 import tech.mmarca.openwatch.PermissionsRationaleActivity
 import tech.mmarca.openwatch.R
 import tech.mmarca.openwatch.core.presentation.UnitFormatter
@@ -203,10 +204,28 @@ private fun AppNavHost(
     val context = LocalContext.current
     // The list of the health data the app reads and writes: the app's own activity.
     val openHealthData = { context.startActivity(Intent(context, PermissionsRationaleActivity::class.java)) }
+    val pageTransitions = rememberPageTransitions()
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
+        // The first-run setup hands over to Home as a new page, not a deeper one.
+        enterTransition = {
+            if (initialState.destination.hasRoute(Onboarding::class)) {
+                pageTransitions.fadeThroughEnter
+            } else {
+                pageTransitions.enter(this)
+            }
+        },
+        exitTransition = {
+            if (initialState.destination.hasRoute(Onboarding::class)) {
+                pageTransitions.fadeThroughExit
+            } else {
+                pageTransitions.exit(this)
+            }
+        },
+        popEnterTransition = pageTransitions.popEnter,
+        popExitTransition = pageTransitions.popExit,
     ) {
         composable<Onboarding> {
             HealthConnectSetupRoute(
