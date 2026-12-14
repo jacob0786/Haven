@@ -1,0 +1,16 @@
+name: tmp build check
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon :core:ui:compileDebugKotlin :watchapp:compileDebugKotlin :app:assembleDebug
