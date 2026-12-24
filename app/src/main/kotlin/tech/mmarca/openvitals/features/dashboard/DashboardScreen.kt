@@ -46,7 +46,6 @@ fun DashboardScreen(
     onOpenActivities: () -> Unit,
     onOpenActivity: (String) -> Unit,
     onEditActivity: (String) -> Unit = {},
-    onOpenLog: () -> Unit,
     onStartActivity: () -> Unit,
     onOpenDeviceStatus: () -> Unit,
 ) {
@@ -161,7 +160,6 @@ fun DashboardScreen(
                     onOpenActivity = onOpenActivity,
                     onEditActivity = onEditActivity,
                     onDeleteActivity = viewModel::deleteActivityEntry,
-                    onOpenLog = onOpenLog,
                     onStartActivity = onStartActivity,
                     onToggleDashboardEdit = viewModel::toggleDashboardEdit,
                     placedWidgetIds = state.placedDashboardWidgets,

@@ -395,6 +395,14 @@ The dashboard should stay summary-first. It should not become a second copy of d
 
 Dashboard metric cards route to metric-specific detail destinations. Metrics that share a repository can still reuse the same feature package and ViewModel, but navigation should call concrete metric screen entry points such as `ProteinScreen` or `RestingHeartRateScreen`, not a public screen with a metric parameter. The rendered detail view should focus on the selected metric instead of showing every related metric in one grouped screen. There is no global records browser or fixed dashboard browse action; entry and session lists belong behind the relevant metric card/detail screen.
 
+The tiles are the hero section (two rows, `DashboardFixedWidgetRows`) and one grid down the page (`DashboardWidgetSections`). Tiles with nothing to show for the day wait behind a toggle; `dashboardEmptyWidgetIds` decides which, and puts none away while editing, while the user keeps empty tiles in place, or before the first load has every answer.
+
+### Tabs and the Health page
+
+[`navigation/TopLevelDestinations.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/navigation/TopLevelDestinations.kt) holds the bottom bar's four tabs: summary, health, log, settings. Back from any tab returns to the summary.
+
+[`features/health/HealthDirectory.kt`](../../app/src/main/kotlin/tech/mmarca/openvitals/features/health/HealthDirectory.kt) lists every metric by category, so a metric removed from the summary keeps a way in. It is a directory of metrics, not the records browser ruled out above: it reads no data and shows none. A new `DashboardWidgetId` must be given a category there, or a null with the reason.
+
 ### Manual entry
 
 Manual entry is a separate screen family from the dashboard. It is the only app area that should initiate *user-entered* Health Connect writes. The Add entry picker is reached through contextual create actions on the dashboard and supported metric screens, not as a primary browsing destination.

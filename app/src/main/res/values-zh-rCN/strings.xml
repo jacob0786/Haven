@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Haven</string>
     <string name="cd_back">返回</string>
-    <string name="cd_settings">设置</string>
-    <string name="cd_achievements">成就</string>
     <string name="cd_sensor_battery_status">传感器电量状态</string>
     <string name="cd_edit_dashboard">编辑概览</string>
     <string name="cd_finish_dashboard_editing">完成概览编辑</string>
@@ -120,6 +118,7 @@
     <string name="screen_body_composition_entry">身体成分</string>
     <string name="screen_vitals_measurement_entry">生命体征记录</string>
     <string name="bottom_nav_dashboard">概览</string>
+    <string name="bottom_nav_health">健康</string>
     <string name="manual_entry_activity_title">活动</string>
     <string name="manual_entry_date_label">记录日期</string>
     <string name="manual_entry_time_label">记录时间</string>
@@ -1021,6 +1020,8 @@
     <string name="dashboard_all_widgets_added">所有小组件已在概览中。</string>
     <string name="dashboard_action_log">记录</string>
     <string name="dashboard_action_start_workout">开始锻炼</string>
+    <string name="dashboard_show_empty_metrics">显示无数据的指标</string>
+    <string name="dashboard_hide_empty_metrics">隐藏无数据的指标</string>
     <string name="dashboard_activities_today">活动</string>
     <string name="dashboard_delete_activity_title">删除活动？</string>
     <string name="dashboard_delete_activity_message">从 Haven 删除此 %1$s 活动？</string>
@@ -1188,6 +1189,9 @@
     <string name="settings_open_health_permissions">打开 Health Connect 权限</string>
     <string name="settings_display_group_title">显示</string>
     <string name="settings_display_group_summary">语言、单位、主题和图表</string>
+    <string name="settings_area_tracking">您跟踪的内容</string>
+    <string name="settings_area_devices">设备</string>
+    <string name="settings_area_data">您的数据</string>
     <string name="settings_activities_group_title">活动</string>
     <string name="settings_activities_group_summary">常用活动、记录和离线地图</string>
     <string name="settings_sensors_group_title">传感器与设备</string>

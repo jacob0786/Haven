@@ -62,6 +62,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -96,7 +97,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import sh.calvin.reorderable.DragGestureDetector
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyStaggeredGridState
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Motion
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.loopingMotionAllowed
 import tech.mmarca.openvitals.R
 import tech.mmarca.healthcalculations.insights.SleepScoreConfidence
@@ -117,6 +120,8 @@ import tech.mmarca.openvitals.ui.components.ErrorMessage
 import tech.mmarca.openvitals.ui.components.FullScreenLoading
 import tech.mmarca.openvitals.ui.components.HealthDatePickerDialog
 import tech.mmarca.openvitals.features.dashboard.components.DashboardSummaryCard
+import tech.mmarca.openvitals.features.dashboard.components.LocalDashboardTileEditing
+import tech.mmarca.openvitals.features.dashboard.components.dashboardSummaryCaptionHeight
 import tech.mmarca.openvitals.features.dashboard.components.MetricStatCard
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
 import tech.mmarca.openvitals.ui.components.MetricCardPlaceholder
@@ -150,7 +155,7 @@ import kotlin.math.roundToInt
 
 private const val DashboardDragLongPressMillis = 500L
 private const val DashboardEditWiggleDegrees = 0.45f
-private val DashboardCompactWidgetHeight = 82.dp
+private val DashboardCompactWidgetHeight = 92.dp
 
 /** Tile height follows the text scale, clamped to [1.0, 1.6]. */
 @Composable
@@ -202,7 +207,6 @@ internal fun DashboardWidgetGrid(
     widgetBounds: MutableMap<DashboardWidgetId, Rect>,
     dragOverlayWidgetId: DashboardWidgetId?,
     onDraggingWidgetChanged: (DashboardWidgetId?) -> Unit,
-    onDraggingWidgetBoundsChanged: (DashboardWidgetId, Rect) -> Unit,
     onDragWidgetBy: (DashboardWidgetId, Offset) -> Unit,
     onDropWidget: (DashboardWidgetId) -> Unit,
     onMoveWidgetToTarget: (DashboardWidgetId, DashboardWidgetId) -> Unit,
@@ -210,7 +214,7 @@ internal fun DashboardWidgetGrid(
     modifier: Modifier = Modifier,
     topPadding: Dp = DashboardWidgetSectionPadding,
     bottomPadding: Dp = DashboardWidgetSectionPadding,
-    /** Sizes the section so a full-span widget is square, as the shipped design draws the hero rings. */
+    /** Sizes the section so a full-span widget is square (taller with large text), as the shipped design draws the hero rings. */
     squareRowSpan: Boolean = false,
 ) {
     val visibleSpecs = remember(ids, specsById) { ids.mapNotNull { specsById[it] } }
@@ -231,7 +235,7 @@ internal fun DashboardWidgetGrid(
         val contentWidth = configuration.screenWidthDp.dp.coerceAtMost(1080.dp) -
             DashboardWidgetHorizontalPadding * 2
         val columnWidth = (contentWidth - DashboardWidgetGridSpacing) / DashboardWidgetGridColumns
-        (columnWidth - DashboardWidgetGridSpacing * (rows - 1)) / rows
+        (columnWidth + dashboardSummaryCaptionHeight() - DashboardWidgetGridSpacing * (rows - 1)) / rows
     } else {
         dashboardWidgetRowHeight()
     }
@@ -282,11 +286,7 @@ internal fun DashboardWidgetGrid(
                                 DashboardWidgetGridSpacing * (rowSpan - 1).coerceAtLeast(0)
                         )
                         .onGloballyPositioned { coordinates ->
-                            val bounds = coordinates.boundsInRoot()
-                            widgetBounds[spec.id] = bounds
-                            if (isDragging) {
-                                onDraggingWidgetBoundsChanged(spec.id, bounds)
-                            }
+                            widgetBounds[spec.id] = coordinates.boundsInRoot()
                         },
                 ) {
                     DashboardWidgetTile(
@@ -460,22 +460,25 @@ internal fun DashboardWidgetTile(
             label = "DashboardWidgetSwap",
         ) { widgetId ->
             val displayedSpec = specsById[widgetId] ?: spec
-            displayedSpec.content(Modifier.fillMaxSize())
+            CompositionLocalProvider(LocalDashboardTileEditing provides isEditingDashboard) {
+                displayedSpec.content(Modifier.fillMaxSize())
+            }
         }
         if (isEditingDashboard) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(6.dp)
-                    .size(48.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                        shape = CircleShape,
-                    )
+                    .size(LayoutMetrics.minTouchTarget)
                     .clickable(
                         onClickLabel = removeWidgetLabel,
                         onClick = onRemove,
+                    )
+                    // The target is a full 48dp; the badge stays small enough to read past.
+                    .padding(Spacing.sm)
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        shape = CircleShape,
                     ),
             ) {
                 Icon(
@@ -500,7 +503,6 @@ internal fun DashboardMetricStatWidget(
     message: String? = null,
     subtitle: String? = null,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    showTitle: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -513,7 +515,6 @@ internal fun DashboardMetricStatWidget(
         message = message,
         subtitle = subtitle,
         subtitleColor = subtitleColor,
-        showTitle = showTitle,
         progressFraction = progress?.fraction,
         onClick = onClick,
     )
@@ -530,7 +531,6 @@ internal fun DashboardPillWidget(
     message: String? = null,
     subtitle: String? = null,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    showTitle: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -544,7 +544,6 @@ internal fun DashboardPillWidget(
         message = message,
         subtitle = subtitle,
         subtitleColor = subtitleColor,
-        showTitle = showTitle,
         progressFraction = if (message == null) progress?.fraction else null,
         trailing = trailing,
         onClick = onClick,

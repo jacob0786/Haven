@@ -25,7 +25,7 @@ import tech.mmarca.openvitals.features.hydration.hydrationPeriodContent
 import tech.mmarca.openvitals.features.manualentry.ManualEntryWidgetGrid
 import tech.mmarca.openvitals.features.manualentry.ManualEntryWidgetId
 import tech.mmarca.openvitals.features.manualentry.manualEntryWidgetSpecs
-import tech.mmarca.openvitals.features.settings.SettingsCategoryCard
+import tech.mmarca.openvitals.features.settings.SettingsCategoryRow
 import tech.mmarca.openvitals.features.settings.SettingsSection
 import tech.mmarca.openvitals.ui.components.ChartDaySelection
 import tech.mmarca.openvitals.ui.components.MetricDetailScaffold
@@ -71,7 +71,6 @@ class OpenVitalsVisualRegressionTest {
                     onOpenActivity = {},
                     onEditActivity = {},
                     onDeleteActivity = {},
-                    onOpenLog = {},
                     onStartActivity = {},
                     onToggleDashboardEdit = {},
                 )
@@ -199,7 +198,7 @@ class OpenVitalsVisualRegressionTest {
                 LazyColumn {
                     SettingsSection.entries.forEach { section ->
                         item {
-                            SettingsCategoryCard(
+                            SettingsCategoryRow(
                                 section = section,
                                 onClick = {},
                                 modifier = Modifier

@@ -3,14 +3,28 @@ package tech.mmarca.openwatch.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
+import tech.mmarca.openwatch.core.ui.R
+
+/**
+ * Sofia Sans: open, slightly narrow letters, so a long translated label fits a half-width tile.
+ * It covers Latin, Cyrillic and Greek; any other script falls back to the system font.
+ */
+internal val HavenFontFamily = FontFamily(
+    Font(R.font.sofia_sans_regular, FontWeight.Normal),
+    Font(R.font.sofia_sans_medium, FontWeight.Medium),
+    Font(R.font.sofia_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.sofia_sans_bold, FontWeight.Bold),
+)
 
 /**
  * Every style claims its full line-height box, as Flutter's `Text` does.
  * Compose trims a lone line to its glyphs, which made every stacked-text
- * card ~9dp shorter than the design. Applied through one helper.
+ * card ~9dp shorter than the design. Applied, with the font, through one helper.
  */
 private val FullLineHeight = LineHeightStyle(
     alignment = LineHeightStyle.Alignment.Center,
@@ -18,6 +32,7 @@ private val FullLineHeight = LineHeightStyle(
 )
 
 private fun TextStyle.withFullLineHeight(): TextStyle = copy(
+    fontFamily = HavenFontFamily,
     lineHeightStyle = FullLineHeight,
     platformStyle = PlatformTextStyle(includeFontPadding = false),
 )

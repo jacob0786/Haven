@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Haven</string>
     <string name="cd_back">Tagasi</string>
-    <string name="cd_settings">Seaded</string>
-    <string name="cd_achievements">Saavutused</string>
     <string name="cd_sensor_battery_status">Anduri aku olek</string>
     <string name="cd_edit_dashboard">Muuda kokkuvõtet</string>
     <string name="cd_finish_dashboard_editing">Lõpeta kokkuvõtte muutmine</string>
@@ -119,6 +117,7 @@
     <string name="screen_body_composition_entry">Keha koostis</string>
     <string name="screen_vitals_measurement_entry">Elunäitajate kirje</string>
     <string name="bottom_nav_dashboard">Kokkuvõte</string>
+    <string name="bottom_nav_health">Tervis</string>
     <string name="manual_entry_activity_title">Treening</string>
     <string name="manual_entry_date_label">Kirje kuupäev</string>
     <string name="manual_entry_time_label">Kirje kellaaeg</string>
@@ -928,6 +927,8 @@
     <string name="dashboard_all_widgets_added">Kõik vidinad on juba kokkuvõttes.</string>
     <string name="dashboard_action_log">Logi</string>
     <string name="dashboard_action_start_workout">Alusta treeningut</string>
+    <string name="dashboard_show_empty_metrics">Näita andmeteta näitajaid</string>
+    <string name="dashboard_hide_empty_metrics">Peida andmeteta näitajad</string>
     <string name="dashboard_activities_today">Treeningud</string>
     <string name="dashboard_delete_activity_title">Kustuta treening?</string>
     <string name="dashboard_delete_activity_message">Kustutada see %1$s treening Havenist?</string>
@@ -2334,6 +2335,9 @@
     <string name="onboarding_action_back">Tagasi</string>
     <string name="onboarding_action_skip">Mitte praegu</string>
     <string name="settings_display_group_summary">Keel, ühikud, teema ja graafikud</string>
+    <string name="settings_area_tracking">Mida jälgid</string>
+    <string name="settings_area_devices">Seadmed</string>
+    <string name="settings_area_data">Sinu andmed</string>
     <string name="settings_activities_group_summary">Lemmiktreening, salvestamine ja võrguühenduseta kaardid</string>
     <string name="settings_body_profile_group_title">Kehaprofiil</string>
     <string name="settings_body_profile_group_body">Vanus, kehamõõdud ja ainevahetus</string>

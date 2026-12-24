@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -28,6 +29,34 @@ fun AutoResizeText(
      * How small the text may get. Unspecified keeps at least [MinShrinkFraction] of the
      * style's size, and never less than [SmallestFontSize]: the user set a size for a reason.
      */
+    minFontSize: TextUnit = TextUnit.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+) = AutoResizeText(
+    text = AnnotatedString(text),
+    modifier = modifier,
+    style = style,
+    color = color,
+    fontWeight = fontWeight,
+    textAlign = textAlign,
+    maxLines = maxLines,
+    minLines = minLines,
+    softWrap = softWrap,
+    minFontSize = minFontSize,
+    fontSize = fontSize,
+)
+
+/** The same for a text whose spans differ. A span sized in `em` shrinks with the rest. */
+@Composable
+fun AutoResizeText(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null,
+    textAlign: TextAlign? = null,
+    maxLines: Int = 1,
+    minLines: Int = 1,
+    softWrap: Boolean = true,
     minFontSize: TextUnit = TextUnit.Unspecified,
     fontSize: TextUnit = TextUnit.Unspecified,
 ) {

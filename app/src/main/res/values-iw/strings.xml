@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cd_back">חזרה</string>
-    <string name="cd_settings">הגדרות</string>
-    <string name="cd_achievements">הישגים</string>
     <string name="cd_edit_dashboard">עריכת סיכום</string>
     <string name="cd_edit_drink">עריכת משקה</string>
     <string name="cd_delete_drink">מחיקת משקה</string>
@@ -95,4 +93,10 @@
     <string name="activity_heart_rate_zone_5">אזור 5 · קרוב למקסימום</string>
     <string name="activity_heart_rate_zones_basis">אזורים לפי מקסימום של %1$d פעימות לדקה (דרגות העצימות של ACSM)</string>
     <string name="activity_heart_rate_zones_manual">אזורים לפי הגבולות שלך (שהוגדרו באנרגיית הגוף)</string>
+    <string name="bottom_nav_health">בריאות</string>
+    <string name="dashboard_show_empty_metrics">הצגת מדדים ללא נתונים</string>
+    <string name="dashboard_hide_empty_metrics">הסתרת מדדים ללא נתונים</string>
+    <string name="settings_area_tracking">מה במעקב</string>
+    <string name="settings_area_devices">מכשירים</string>
+    <string name="settings_area_data">הנתונים שלך</string>
 </resources>

@@ -70,3 +70,34 @@ enum class SettingsSection(
         summaryRes = R.string.settings_debug_diagnostics_group_body,
     ),
 }
+
+/** The groups of the settings root, in order. The first needs no heading: it opens the page. */
+internal enum class SettingsArea(@param:StringRes val titleRes: Int?) {
+    APP(null),
+    TRACKING(R.string.settings_area_tracking),
+    DEVICES(R.string.settings_area_devices),
+    DATA(R.string.settings_area_data),
+}
+
+internal val SettingsSection.area: SettingsArea
+    get() = when (this) {
+        SettingsSection.DISPLAY,
+        SettingsSection.HAVEN,
+        -> SettingsArea.APP
+        SettingsSection.ACTIVITIES,
+        SettingsSection.NUTRITION,
+        SettingsSection.BODY_PROFILE,
+        SettingsSection.VITALS,
+        SettingsSection.RECOVERY,
+        SettingsSection.CYCLE,
+        -> SettingsArea.TRACKING
+        SettingsSection.OPENWATCH,
+        SettingsSection.SENSORS,
+        SettingsSection.DEVICE_SYNC,
+        -> SettingsArea.DEVICES
+        SettingsSection.HEALTH_CONNECT,
+        SettingsSection.DATA_SHARING,
+        SettingsSection.DATA_IMPORT,
+        SettingsSection.DEBUG_DIAGNOSTICS,
+        -> SettingsArea.DATA
+    }

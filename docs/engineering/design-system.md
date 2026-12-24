@@ -47,20 +47,39 @@ pinned by test so a later "align with Material" sweep has to argue with them:
   an input corner from a card corner. Two names so they can diverge later
   without touching every call site — not a duplication to tidy away.
 
+## Haven's own look
+
+Colour and type are Haven's since 2026-12-24; the scales above are still the design system's.
+
+- **Palette.** `HarbourDeep` / `HarbourLight`, a deep green-blue, is `primary`. `LanternDeep` /
+  `LanternLight`, an amber, is `tertiary` and stays rare. Neutrals carry a little of the green.
+- **Surfaces.** In light the page is tinted (`GroundLight`) and `surfaceContainer`, the card, is
+  white. The card is the lightest thing on the page, so a well inside a card is a step *darker*:
+  `surfaceContainerHigh` or `Highest`.
+- **Type.** Sofia Sans, bundled in `:core:ui` for both themes. It covers Latin, Cyrillic and Greek;
+  other scripts fall back to the system font. It is slightly narrow, which is what lets a long
+  translated label fit a half-width tile. It has tabular figures.
+- **Radius says rank.** `Radii.lg` for the hero rings and for a card that groups rows
+  (`OpenVitalsListGroup`), `Radii.md` for a tile. A list of destinations is one grouped card with
+  rows, not a card per destination.
+- **Accents are drawn at full strength.** A faded accent loses the contrast it was audited for.
+
+`:core:ui` and `:app` each hold a copy of the theme. Change both together.
+
 ## The metric accents are an accessibility floor, not a palette
 
 The seventeen accents are drawn as chart strokes, icons and small indicators, so
-WCAG 1.4.11's **3:1 for graphical objects** binds — against *both* static
-surfaces, light `#FCFCFF` and dark `#1A1C1E`. Dynamic colour re-tints the chrome
+WCAG 1.4.11's **3:1 for graphical objects** binds — against *every* static
+surface: the page (`#EEF4F3`, `#0F1716`) and a card (`#FFFFFF`, `#1A2423`). Dynamic colour re-tints the chrome
 but leaves the accents fixed, so the static surfaces stay the constraint; AMOLED
 only ever increases contrast.
 
 This app shipped the stock Material-500 swatches until 2026-08-04. Measured
 against its own surfaces, **eight of sixteen fell below 3:1**, floors/amber
-worst at **1.59:1**. The audited palette clears 3:1 on both, worst case 3.09 —
+worst at **1.59:1**. The audited palette clears 3:1 on all four, worst case 3.13 —
 which is very little headroom.
 
-**Never brighten an accent without re-measuring against both surfaces.** Making
+**Never brighten an accent without re-measuring against every surface.** Making
 one "pop" is the exact regression the palette was built to fix.
 `MetricAccentContrastTest` fails the build if it happens.
 

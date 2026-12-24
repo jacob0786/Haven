@@ -78,6 +78,8 @@ sealed class Screen(
 
     data object Onboarding : Screen("onboarding")
     data object Dashboard : Screen("dashboard", R.string.app_name)
+    /** The directory of every metric by category. It lists metrics, not records, and reads nothing. */
+    data object Health : Screen("health", R.string.bottom_nav_health)
     data object StressDetails : Screen("daily_readiness/stress/{$STRESS_DATE_ARG}", R.string.screen_stress_tracking) {
         fun createRoute(date: String): String = "daily_readiness/stress/${Uri.encode(date)}"
     }
@@ -257,6 +259,7 @@ sealed class Screen(
             listOf(
                 Onboarding,
                 Dashboard,
+                Health,
                 StressDetails,
                 BodyEnergyDetails,
                 TrainingReadinessDetails,

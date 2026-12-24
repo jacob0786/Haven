@@ -52,7 +52,6 @@ enum class DashboardWidgetId {
 
 const val DashboardWidgetGridColumns = 2
 const val DashboardFixedWidgetRows = 2
-const val DashboardCarouselWidgetRows = 3
 const val DashboardFixedWidgetCount = DashboardWidgetGridColumns * DashboardFixedWidgetRows
 
 val DefaultDashboardWidgetIds: List<DashboardWidgetId> = listOf(
@@ -196,24 +195,17 @@ fun dashboardWidgetIdsThatFitRows(
     }
 }
 
-fun dashboardWidgetIdsInGridPages(
+/** How many rows the whole grid takes, filling the shorter column first as the staggered grid does. */
+fun dashboardWidgetGridRows(
     widgetIds: List<DashboardWidgetId>,
-    rows: Int,
     columns: Int = DashboardWidgetGridColumns,
-): List<List<DashboardWidgetId>> {
-    val pages = mutableListOf<List<DashboardWidgetId>>()
-    var remaining = widgetIds
-    while (remaining.isNotEmpty()) {
-        val page = dashboardWidgetIdsThatFitRows(
-            widgetIds = remaining,
-            rows = rows,
-            columns = columns,
-        ).ifEmpty { listOf(remaining.first()) }
-        pages += page
-        val pageIds = page.toSet()
-        remaining = remaining.filterNot { it in pageIds }
+): Int {
+    val usedRows = IntArray(columns)
+    widgetIds.forEach { widgetId ->
+        val shortest = usedRows.indices.minBy { usedRows[it] }
+        usedRows[shortest] += widgetId.dashboardWidgetRowSpan()
     }
-    return pages
+    return usedRows.max()
 }
 
 /**

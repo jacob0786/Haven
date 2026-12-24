@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Haven</string>
     <string name="cd_back">Atrás</string>
-    <string name="cd_settings">Ajustes</string>
-    <string name="cd_achievements">Logros</string>
     <string name="cd_sensor_battery_status">Estado de batería del sensor</string>
     <string name="cd_edit_dashboard">Editar resumen</string>
     <string name="cd_finish_dashboard_editing">Terminar edición del resumen</string>
@@ -119,6 +117,7 @@
     <string name="screen_body_composition_entry">Composición corporal</string>
     <string name="screen_vitals_measurement_entry">Entrada de constantes</string>
     <string name="bottom_nav_dashboard">Resumen</string>
+    <string name="bottom_nav_health">Salud</string>
     <string name="manual_entry_activity_title">Actividad</string>
     <string name="manual_entry_date_label">Fecha de entrada</string>
     <string name="manual_entry_time_label">Hora de entrada</string>
@@ -932,6 +931,8 @@
     <string name="dashboard_all_widgets_added">Todos los widgets ya están en el resumen.</string>
     <string name="dashboard_action_log">Registrar</string>
     <string name="dashboard_action_start_workout">Iniciar actividad</string>
+    <string name="dashboard_show_empty_metrics">Mostrar métricas sin datos</string>
+    <string name="dashboard_hide_empty_metrics">Ocultar métricas sin datos</string>
     <string name="dashboard_activities_today">Actividades</string>
     <string name="dashboard_delete_activity_title">¿Borrar actividad?</string>
     <string name="dashboard_delete_activity_message">¿Borrar esta actividad de %1$s de Haven?</string>
@@ -2305,6 +2306,9 @@
     <string name="onboarding_action_back">Atrás</string>
     <string name="onboarding_action_skip">Ahora no</string>
     <string name="settings_display_group_summary">Idioma, unidades, tema y gráficos</string>
+    <string name="settings_area_tracking">Lo que registras</string>
+    <string name="settings_area_devices">Dispositivos</string>
+    <string name="settings_area_data">Tus datos</string>
     <string name="settings_activities_group_summary">Actividad favorita, grabación y mapas sin conexión</string>
     <string name="settings_body_profile_group_title">Perfil corporal</string>
     <string name="settings_body_profile_group_body">Edad, medidas corporales y metabolismo</string>

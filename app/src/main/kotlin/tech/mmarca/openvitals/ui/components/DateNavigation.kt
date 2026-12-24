@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.ChevronLeft
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DatePickerDefaults
@@ -20,15 +22,19 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.ui.theme.Spacing
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+/** The day on show. The date itself opens the calendar; the pair beside it steps one day. */
 @Composable
 fun DayNavigator(
     date: LocalDate,
@@ -38,9 +44,37 @@ fun DayNavigator(
     onOpenCalendar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    DateStepper(
+        title = localizedDayTitle(date),
+        subtitle = localizedDaySubtitle(date),
+        titleStyle = MaterialTheme.typography.headlineSmall,
+        previousDescription = stringResource(R.string.cd_previous_day),
+        nextDescription = stringResource(R.string.cd_next_day),
+        canGoForward = canGoForward,
+        onPrevious = onPreviousDay,
+        onNext = onNextDay,
+        onOpenCalendar = onOpenCalendar,
+        modifier = modifier,
+    )
+}
+
+/** The date label and its stepper, shared by the day and the period navigators. */
+@Composable
+internal fun DateStepper(
+    title: String,
+    subtitle: String,
+    titleStyle: TextStyle,
+    previousDescription: String,
+    nextDescription: String,
+    canGoForward: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onOpenCalendar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
@@ -48,54 +82,55 @@ fun DayNavigator(
                 .weight(1f)
                 .dateNavigationSwipe(
                     canGoForward = canGoForward,
-                    onPrevious = onPreviousDay,
-                    onNext = onNextDay,
+                    onPrevious = onPrevious,
+                    onNext = onNext,
                 )
-                .clickable(onClick = onOpenCalendar),
+                .clip(MaterialTheme.shapes.small)
+                .clickable(role = Role.Button, onClick = onOpenCalendar),
         ) {
-            Text(
-                text = localizedDayTitle(date),
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Start,
-            )
-            Text(
-                text = localizedDaySubtitle(date),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Start,
-            )
-        }
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OpenVitalsIconSurfaceButton(onClick = onPreviousDay) {
-                Icon(
-                    imageVector = Icons.Outlined.ChevronLeft,
-                    contentDescription = stringResource(R.string.cd_previous_day),
-                )
-            }
-
-            OpenVitalsIconSurfaceButton(
-                onClick = onNextDay,
-                enabled = canGoForward,
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = stringResource(R.string.cd_next_day),
+                Text(
+                    text = title,
+                    style = titleStyle,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-            }
-
-            OpenVitalsIconSurfaceButton(onClick = onOpenCalendar) {
                 Icon(
                     imageVector = Icons.Outlined.CalendarMonth,
                     contentDescription = stringResource(R.string.cd_open_calendar),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(CalendarGlyphSize),
                 )
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        OpenVitalsSurface(shape = CircleShape) {
+            Row {
+                OpenVitalsIconButton(onClick = onPrevious) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                        contentDescription = previousDescription,
+                    )
+                }
+                OpenVitalsIconButton(onClick = onNext, enabled = canGoForward) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = nextDescription,
+                    )
+                }
             }
         }
     }
 }
+
+private val CalendarGlyphSize = 20.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -155,7 +190,7 @@ fun HealthDatePickerDialog(
                 disabledDayContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
                 selectedDayContentColor = MaterialTheme.colorScheme.onPrimary,
                 disabledSelectedDayContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f),
-                selectedDayContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                selectedDayContainerColor = MaterialTheme.colorScheme.primary,
                 disabledSelectedDayContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 todayContentColor = MaterialTheme.colorScheme.onSurface,
                 todayDateBorderColor = Color.Transparent,

@@ -6,17 +6,18 @@ import kotlin.math.pow
 import org.junit.Test
 
 /**
- * Every metric accent clears WCAG 1.4.11's 3:1 floor against both static surfaces.
+ * Every metric accent clears WCAG 1.4.11's 3:1 floor on all four static surfaces:
+ * the page ground and a card, light and dark.
  * This measures rather than pins hex values, because brightening is the regression.
- * The stock Material-500 swatches failed on eight of seventeen; the worst case now is 3.09.
+ * The stock Material-500 swatches failed on eight of seventeen; the worst case now is 3.13.
  */
 class MetricAccentContrastTest {
 
     @Test
-    fun `every metric accent clears 3 to 1 on both light and dark surfaces`() {
+    fun `every metric accent clears 3 to 1 on every light and dark surface`() {
         val failures = MetricAccents.mapNotNull { (name, color) ->
-            val onLight = contrastRatio(color, LightSurface)
-            val onDark = contrastRatio(color, DarkSurface)
+            val onLight = minOf(contrastRatio(color, GroundLight), contrastRatio(color, CardLight))
+            val onDark = minOf(contrastRatio(color, GroundDark), contrastRatio(color, CardDark))
             val worst = minOf(onLight, onDark)
             if (worst >= GraphicalObjectFloor) {
                 null
@@ -27,7 +28,7 @@ class MetricAccentContrastTest {
 
         assertWithMessage(
             "accents are drawn as chart strokes and icons, so WCAG 1.4.11's 3:1 " +
-                "applies against BOTH static surfaces: re-measure before brightening one",
+                "applies against EVERY static surface: re-measure before brightening one",
         )
             .that(failures)
             .isEmpty()
@@ -35,9 +36,9 @@ class MetricAccentContrastTest {
 
     @Test
     fun `the palette keeps the headroom the audit left it`() {
-        // The worst case is 3.09:1. A drop takes the last of the margin; a big climb wants re-auditing.
+        // The worst case is 3.13:1. A drop takes the last of the margin; a big climb wants re-auditing.
         val worst = MetricAccents.minOf { (_, color) ->
-            minOf(contrastRatio(color, LightSurface), contrastRatio(color, DarkSurface))
+            Surfaces.minOf { surface -> contrastRatio(color, surface) }
         }
 
         assertWithMessage("worst-case accent contrast was %.2f:1".format(worst))
@@ -53,7 +54,7 @@ class MetricAccentContrastTest {
             .isWithin(0.01)
             .of(21.0)
         assertWithMessage("a colour against itself is 1:1")
-            .that(contrastRatio(LightSurface, LightSurface))
+            .that(contrastRatio(GroundLight, GroundLight))
             .isWithin(0.001)
             .of(1.0)
     }
@@ -81,11 +82,8 @@ class MetricAccentContrastTest {
         /** WCAG 1.4.11: graphical objects and user-interface components. */
         const val GraphicalObjectFloor = 3.0
 
-        /** `LightColorScheme.surface`. */
-        val LightSurface = Color(0xFFFCFCFF)
-
-        /** `SurfaceDark`, the dark scheme's surface. */
-        val DarkSurface = Color(0xFF1A1C1E)
+        /** The theme's own constants, so the measurement follows the surfaces if they change. */
+        val Surfaces = listOf(GroundLight, CardLight, GroundDark, CardDark)
 
         val MetricAccents: List<Pair<String, Color>> = listOf(
             "steps" to StepsColor,

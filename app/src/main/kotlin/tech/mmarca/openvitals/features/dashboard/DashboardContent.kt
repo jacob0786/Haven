@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -17,6 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
@@ -58,6 +63,25 @@ internal fun dashboardVisibleWidgetIds(
     return ordered.filter { it in fixed } + withData + empty
 }
 
+/**
+ * The grid tiles with nothing to show, which the page keeps behind a toggle. None while editing,
+ * while the user keeps empty tiles in place, or while the first load still has tiles to answer:
+ * a tile leaving on every arrival would move the page under the reader.
+ */
+internal fun dashboardEmptyWidgetIds(
+    visibleIds: List<DashboardWidgetId>,
+    display: DashboardDisplayState,
+    isEditingDashboard: Boolean,
+    sortEmptyTilesLast: Boolean = true,
+): Set<DashboardWidgetId> {
+    if (isEditingDashboard || !sortEmptyTilesLast) return emptySet()
+    val rest = visibleIds - dashboardWidgetIdsThatFitRows(visibleIds, DashboardFixedWidgetRows).toSet()
+    if (rest.any { id -> display.widgets[id]?.isLoading == true && display.isDemoted(id) == null }) {
+        return emptySet()
+    }
+    return rest.filterTo(mutableSetOf()) { id -> display.isDemoted(id) == true }
+}
+
 /** The edit-mode add tray: everything the grid does not show, in layout order. */
 internal fun dashboardTrayWidgetIds(
     specIds: List<DashboardWidgetId>,
@@ -72,7 +96,6 @@ internal fun dashboardActivitiesForDay(data: DashboardData): List<ExerciseData> 
 
 private val DashboardScrollTopPadding = 4.dp
 private val DashboardScrollBottomPadding = 24.dp
-private val DashboardQuickActionsTopPadding = 14.dp
 
 @Composable
 internal fun DashboardContent(
@@ -102,7 +125,6 @@ internal fun DashboardContent(
     onOpenActivity: (String) -> Unit,
     onEditActivity: (String) -> Unit,
     onDeleteActivity: (String) -> Unit,
-    onOpenLog: () -> Unit,
     onStartActivity: () -> Unit,
     onToggleDashboardEdit: () -> Unit,
     /** The widgets the user placed. Only these keep an unsupported metric in the edit grid. */
@@ -154,6 +176,9 @@ internal fun DashboardContent(
             sortEmptyTilesLast = sortEmptyTilesLast,
         )
     }
+    val emptyIds = remember(visibleIds, display, isEditingDashboard, sortEmptyTilesLast) {
+        dashboardEmptyWidgetIds(visibleIds, display, isEditingDashboard, sortEmptyTilesLast)
+    }
     val hiddenSpecs = remember(isEditingDashboard, specs, visibleIds) {
         val trayIds = dashboardTrayWidgetIds(
             specIds = specs.map { it.id },
@@ -161,6 +186,11 @@ internal fun DashboardContent(
             isEditingDashboard = isEditingDashboard,
         ).toSet()
         specs.filter { it.id in trayIds }
+    }
+    val listState = rememberLazyListState()
+    var pageBounds by remember { mutableStateOf<Rect?>(null) }
+    val dragViewport = remember(listState) {
+        DashboardDragViewport(bounds = { pageBounds }, scrollBy = { delta -> listState.scrollBy(delta) })
     }
     var activityPendingDelete by remember { mutableStateOf<ExerciseData?>(null) }
 
@@ -187,9 +217,11 @@ internal fun DashboardContent(
             }
 
             androidx.compose.foundation.lazy.LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .onGloballyPositioned { coordinates -> pageBounds = coordinates.boundsInRoot() },
                 contentPadding = PaddingValues(
                     top = DashboardScrollTopPadding,
                     bottom = DashboardScrollBottomPadding,
@@ -213,24 +245,19 @@ internal fun DashboardContent(
                 item(key = "widgets") {
                     // Reveal animations play once per day on display.
                     key(data.date) {
-                        DashboardWidgetCarousel(
+                        DashboardWidgetSections(
                             visibleIds = visibleIds,
+                            emptyIds = emptyIds,
                             specsById = specsById,
                             isEditingDashboard = isEditingDashboard,
+                            viewport = dragViewport,
                             onMoveWidgetToTarget = onMoveWidgetToTarget,
                             onRemoveWidget = onRemoveWidget,
                             actionContent = {
                                 DashboardQuickActions(
                                     isEditingDashboard = isEditingDashboard,
-                                    onOpenLog = onOpenLog,
                                     onStartActivity = onStartActivity,
                                     onToggleDashboardEdit = onToggleDashboardEdit,
-                                    // 14dp under the rings; the divider carries its own air.
-                                    modifier = Modifier.padding(
-                                        start = DashboardScreenPadding,
-                                        end = DashboardScreenPadding,
-                                        top = DashboardQuickActionsTopPadding,
-                                    ),
                                 )
                             },
                             hiddenContent = {

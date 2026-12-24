@@ -187,7 +187,6 @@ object DashboardPresentationMapper {
             id = widgetId,
             value = data.sleep?.let { DisplayValue(unitFormatter.duration(it.asleepDurationMs()), "") },
             hasRecentHistory = DashboardMetric.SLEEP in data.recentHistoryMetrics,
-            showTitle = false,
             sleepScore = data.sleepScore
                 .takeIf { it.confidence != SleepScoreConfidence.NO_DATA }
                 ?.let { score ->
@@ -453,7 +452,6 @@ object DashboardPresentationMapper {
         measurementSubtitle: String? = null,
         caffeineConsumedTodayMg: Long? = null,
         bodyEnergySubtitle: BodyEnergyTileSubtitle? = null,
-        showTitle: Boolean = true,
         requiresNoDataMessage: Boolean = false,
         isNotSetUp: Boolean = false,
         hasRecentHistory: Boolean = false,
@@ -472,7 +470,6 @@ object DashboardPresentationMapper {
             measurementSubtitle = measurementSubtitle,
             caffeineConsumedTodayMg = caffeineConsumedTodayMg,
             bodyEnergySubtitle = bodyEnergySubtitle,
-            showTitle = showTitle,
             requiresNoDataMessage = requiresNoDataMessage,
             isNotSetUp = isNotSetUp,
         )

@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Lock
@@ -49,6 +50,7 @@ import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Restaurant
@@ -130,6 +132,7 @@ import tech.mmarca.openvitals.features.heart.bloodPressureGuidelineLabelRes
 import tech.mmarca.openvitals.healthconnect.openHealthConnectPermissionSettings
 import tech.mmarca.openvitals.ui.components.AppLanguageDropdown
 import tech.mmarca.openvitals.ui.components.FullScreenLoading
+import tech.mmarca.openvitals.ui.components.OpenVitalsListRow
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.components.OpenVitalsOutlinedButton
 import tech.mmarca.openvitals.ui.components.OpenVitalsTonalButton
@@ -161,58 +164,24 @@ internal fun SettingsVersionText() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun SettingsCategoryCard(
+internal fun SettingsCategoryRow(
     section: SettingsSection,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    /** A live line in place of the section's fixed summary (OpenWatch's status). */
-    summary: String? = null,
 ) {
-    OpenVitalsCard(
+    OpenVitalsListRow(
+        title = stringResource(section.titleRes),
+        summary = stringResource(section.summaryRes),
+        icon = section.icon,
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = section.icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(24.dp),
-            )
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .weight(1f),
-            ) {
-                Text(
-                    text = stringResource(section.titleRes),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = summary ?: stringResource(section.summaryRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+        modifier = modifier,
+    )
 }
 
 internal val SettingsSection.icon: ImageVector
     get() = when (this) {
-        SettingsSection.HAVEN -> Icons.Outlined.HealthAndSafety
-        SettingsSection.DISPLAY -> Icons.Outlined.Settings
+        SettingsSection.HAVEN -> Icons.Outlined.Handyman
+        SettingsSection.DISPLAY -> Icons.Outlined.Palette
         SettingsSection.ACTIVITIES -> Icons.AutoMirrored.Outlined.DirectionsRun
         SettingsSection.SENSORS -> Icons.Outlined.Bluetooth
         SettingsSection.NUTRITION -> Icons.Outlined.Restaurant

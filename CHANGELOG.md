@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+- New look: a deep green-blue palette, white cards on a tinted page, and the Sofia Sans typeface
+- Tabs along the bottom for Summary, Health, Log and Settings
+- New **Health** tab lists every metric by category, including the ones not on your summary
+- Summary: all your tiles are on one page you scroll, instead of behind sideways swipes, and
+  metrics without data that day are tucked behind one line
+- Summary: bigger figures, stronger goal rings, and the date opens the calendar
+- Settings are grouped into what you track, your devices and your data
+
 ## 2.3.0
 - Settings: new **Haven tools** section at the top with the sleep accuracy check, snore
   detection, pulse check and privacy options, split into two clear cards

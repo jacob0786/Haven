@@ -2,8 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Haven</string>
     <string name="cd_back">Назад</string>
-    <string name="cd_settings">Настройки</string>
-    <string name="cd_achievements">Достижения</string>
     <string name="cd_sensor_battery_status">Состояние батареи датчика</string>
     <string name="cd_edit_dashboard">Редактировать сводку</string>
     <string name="cd_finish_dashboard_editing">Завершить редактирование сводки</string>
@@ -126,6 +124,7 @@
     <string name="screen_body_composition_entry">Состав тела</string>
     <string name="screen_vitals_measurement_entry">Запись показателей</string>
     <string name="bottom_nav_dashboard">Сводка</string>
+    <string name="bottom_nav_health">Здоровье</string>
     <string name="manual_entry_activity_title">Активность</string>
     <string name="manual_entry_date_label">Дата записи</string>
     <string name="manual_entry_time_label">Время записи</string>
@@ -1307,6 +1306,8 @@
     <string name="dashboard_all_widgets_added">Все виджеты уже добавлены в сводку.</string>
     <string name="dashboard_action_log">Записать</string>
     <string name="dashboard_action_start_workout">Начать тренировку</string>
+    <string name="dashboard_show_empty_metrics">Показать показатели без данных</string>
+    <string name="dashboard_hide_empty_metrics">Скрыть показатели без данных</string>
     <string name="dashboard_activities_today">Активности</string>
     <string name="dashboard_delete_activity_title">Удалить активность?</string>
     <string name="dashboard_delete_activity_message">Удалить эту активность «%1$s» из Haven?</string>
@@ -1473,6 +1474,9 @@
     <string name="settings_open_health_permissions">Открыть разрешения Health Connect</string>
     <string name="settings_display_group_title">Отображение</string>
     <string name="settings_display_group_summary">Язык, единицы измерения, тема и графики</string>
+    <string name="settings_area_tracking">Что вы отслеживаете</string>
+    <string name="settings_area_devices">Устройства</string>
+    <string name="settings_area_data">Ваши данные</string>
     <string name="settings_activities_group_title">Активности</string>
     <string name="settings_activities_group_summary">Избранная активность, запись и офлайн-карты</string>
     <string name="settings_sensors_group_title">Датчики и устройства</string>

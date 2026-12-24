@@ -60,7 +60,6 @@ class DashboardSemanticsTest {
                     onOpenActivity = {},
                     onEditActivity = {},
                     onDeleteActivity = {},
-                    onOpenLog = {},
                     onStartActivity = {},
                     onToggleDashboardEdit = {},
                 )
@@ -74,9 +73,6 @@ class DashboardSemanticsTest {
         composeRule.onNodeWithText(localizedDaySubtitle(data.date)).assertIsDisplayed()
 
         // Labelled and tappable through the tree.
-        composeRule.onNodeWithText(string(R.string.dashboard_action_log))
-            .assertIsDisplayed()
-            .assertHasClickAction()
         composeRule.onNodeWithText(string(R.string.dashboard_action_start_workout))
             .assertIsDisplayed()
             .assertHasClickAction()

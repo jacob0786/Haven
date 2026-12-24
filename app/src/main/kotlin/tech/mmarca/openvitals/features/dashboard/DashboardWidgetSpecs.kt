@@ -1,5 +1,6 @@
 package tech.mmarca.openvitals.features.dashboard
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
@@ -134,6 +135,7 @@ import tech.mmarca.openvitals.ui.theme.ElevationColor
 import tech.mmarca.openvitals.ui.theme.FloorsColor
 import tech.mmarca.openvitals.ui.theme.HeartColor
 import tech.mmarca.openvitals.ui.theme.HydrationColor
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.MindfulnessColor
 import tech.mmarca.openvitals.ui.theme.NutritionColor
 import tech.mmarca.openvitals.ui.theme.SleepColor
@@ -166,7 +168,7 @@ internal fun dashboardWidgetSpecs(
     widgetIds.forEach { widgetId ->
         val model = display.widgets[widgetId] ?: return@forEach
         val meta = dashboardWidgetMeta(widgetId)
-        val title = dashboardWidgetTitle(widgetId)
+        val title = stringResource(dashboardWidgetTitleRes(widgetId))
         when {
             model.weeklyCardioLoad != null || model.id == DashboardWidgetId.WEEKLY_CARDIO_LOAD ||
                 model.id == DashboardWidgetId.CARDIO_LOAD -> {
@@ -277,7 +279,6 @@ internal fun dashboardWidgetSpecs(
                         ?: bodyEnergySubtitleFor(model)
                         ?: model.measurementSubtitle,
                     subtitleColor = MaterialTheme.colorScheme.onSurface,
-                    showTitle = model.showTitle,
                     progress = model.progress?.toWidgetProgress(),
                     loadingMessage = loadingMessage.takeIf { model.isLoading },
                     onClick = openMetric(widgetId),
@@ -374,61 +375,59 @@ private fun CycleWidgetDisplay.toDisplayValue(unitFormatter: UnitFormatter): Dis
             unitFormatter.temperature(celsius)
     }
 
-@Composable
-private fun dashboardWidgetTitle(widgetId: DashboardWidgetId): String =
-    stringResource(
-        when (widgetId) {
-            DashboardWidgetId.STEPS -> R.string.metric_steps
-            DashboardWidgetId.DISTANCE -> R.string.metric_distance
-            DashboardWidgetId.CALORIES_OUT -> R.string.metric_calories_out
-            DashboardWidgetId.ACTIVE_CALORIES -> R.string.metric_active_calories
-            DashboardWidgetId.FLOORS -> R.string.metric_floors_climbed
-            DashboardWidgetId.ELEVATION -> R.string.metric_elevation
-            DashboardWidgetId.WHEELCHAIR_PUSHES -> R.string.metric_wheelchair_pushes
-            DashboardWidgetId.SLEEP -> R.string.metric_sleep
-            DashboardWidgetId.BODY_ENERGY -> R.string.metric_body_energy
-            DashboardWidgetId.HYDRATION -> R.string.metric_hydration
-            DashboardWidgetId.CALORIES_IN -> R.string.metric_calories_in
-            DashboardWidgetId.PROTEIN -> R.string.metric_protein
-            DashboardWidgetId.CARBS -> R.string.metric_carbs
-            DashboardWidgetId.FAT -> R.string.metric_fat
-            DashboardWidgetId.CAFFEINE -> R.string.metric_caffeine
-            DashboardWidgetId.WEIGHT -> R.string.metric_latest_weight
-            DashboardWidgetId.HEIGHT -> R.string.metric_height
-            DashboardWidgetId.BMI -> R.string.metric_bmi
-            DashboardWidgetId.FFMI -> R.string.metric_ffmi
-            DashboardWidgetId.BODY_FAT -> R.string.metric_body_fat
-            DashboardWidgetId.LEAN_MASS -> R.string.metric_lean_mass
-            DashboardWidgetId.BMR -> R.string.metric_bmr
-            DashboardWidgetId.BONE_MASS -> R.string.metric_bone_mass
-            DashboardWidgetId.BODY_WATER_MASS -> R.string.metric_body_water_mass
-            DashboardWidgetId.AVG_HEART_RATE -> R.string.metric_avg_heart_rate
-            DashboardWidgetId.RESTING_HEART_RATE -> R.string.metric_resting_heart_rate
-            DashboardWidgetId.HRV -> R.string.metric_hrv
-            DashboardWidgetId.BLOOD_PRESSURE -> R.string.metric_blood_pressure
-            DashboardWidgetId.SPO2 -> R.string.metric_spo2
-            DashboardWidgetId.VO2_MAX -> R.string.metric_vo2_max
-            DashboardWidgetId.RESPIRATORY_RATE -> R.string.metric_respiratory_rate
-            DashboardWidgetId.BODY_TEMPERATURE -> R.string.metric_body_temp
-            DashboardWidgetId.BLOOD_GLUCOSE -> R.string.metric_blood_glucose
-            DashboardWidgetId.SKIN_TEMPERATURE -> R.string.metric_skin_temperature
-            DashboardWidgetId.WEEKLY_CARDIO_LOAD,
-            DashboardWidgetId.CARDIO_LOAD,
-            -> R.string.metric_weekly_cardio_load
-            DashboardWidgetId.MINDFULNESS -> R.string.metric_mindfulness
-            DashboardWidgetId.CYCLE -> R.string.metric_cycle
-            DashboardWidgetId.MEDICAL_RECORDS -> R.string.medical_records_title
-            DashboardWidgetId.OPENWATCH -> R.string.metric_watch
-            DashboardWidgetId.WORKOUT -> R.string.metric_workout
-        },
-    )
+@StringRes
+internal fun dashboardWidgetTitleRes(widgetId: DashboardWidgetId): Int =
+    when (widgetId) {
+        DashboardWidgetId.STEPS -> R.string.metric_steps
+        DashboardWidgetId.DISTANCE -> R.string.metric_distance
+        DashboardWidgetId.CALORIES_OUT -> R.string.metric_calories_out
+        DashboardWidgetId.ACTIVE_CALORIES -> R.string.metric_active_calories
+        DashboardWidgetId.FLOORS -> R.string.metric_floors_climbed
+        DashboardWidgetId.ELEVATION -> R.string.metric_elevation
+        DashboardWidgetId.WHEELCHAIR_PUSHES -> R.string.metric_wheelchair_pushes
+        DashboardWidgetId.SLEEP -> R.string.metric_sleep
+        DashboardWidgetId.BODY_ENERGY -> R.string.metric_body_energy
+        DashboardWidgetId.HYDRATION -> R.string.metric_hydration
+        DashboardWidgetId.CALORIES_IN -> R.string.metric_calories_in
+        DashboardWidgetId.PROTEIN -> R.string.metric_protein
+        DashboardWidgetId.CARBS -> R.string.metric_carbs
+        DashboardWidgetId.FAT -> R.string.metric_fat
+        DashboardWidgetId.CAFFEINE -> R.string.metric_caffeine
+        DashboardWidgetId.WEIGHT -> R.string.metric_latest_weight
+        DashboardWidgetId.HEIGHT -> R.string.metric_height
+        DashboardWidgetId.BMI -> R.string.metric_bmi
+        DashboardWidgetId.FFMI -> R.string.metric_ffmi
+        DashboardWidgetId.BODY_FAT -> R.string.metric_body_fat
+        DashboardWidgetId.LEAN_MASS -> R.string.metric_lean_mass
+        DashboardWidgetId.BMR -> R.string.metric_bmr
+        DashboardWidgetId.BONE_MASS -> R.string.metric_bone_mass
+        DashboardWidgetId.BODY_WATER_MASS -> R.string.metric_body_water_mass
+        DashboardWidgetId.AVG_HEART_RATE -> R.string.metric_avg_heart_rate
+        DashboardWidgetId.RESTING_HEART_RATE -> R.string.metric_resting_heart_rate
+        DashboardWidgetId.HRV -> R.string.metric_hrv
+        DashboardWidgetId.BLOOD_PRESSURE -> R.string.metric_blood_pressure
+        DashboardWidgetId.SPO2 -> R.string.metric_spo2
+        DashboardWidgetId.VO2_MAX -> R.string.metric_vo2_max
+        DashboardWidgetId.RESPIRATORY_RATE -> R.string.metric_respiratory_rate
+        DashboardWidgetId.BODY_TEMPERATURE -> R.string.metric_body_temp
+        DashboardWidgetId.BLOOD_GLUCOSE -> R.string.metric_blood_glucose
+        DashboardWidgetId.SKIN_TEMPERATURE -> R.string.metric_skin_temperature
+        DashboardWidgetId.WEEKLY_CARDIO_LOAD,
+        DashboardWidgetId.CARDIO_LOAD,
+        -> R.string.metric_weekly_cardio_load
+        DashboardWidgetId.MINDFULNESS -> R.string.metric_mindfulness
+        DashboardWidgetId.CYCLE -> R.string.metric_cycle
+        DashboardWidgetId.MEDICAL_RECORDS -> R.string.medical_records_title
+        DashboardWidgetId.OPENWATCH -> R.string.metric_watch
+        DashboardWidgetId.WORKOUT -> R.string.metric_workout
+    }
 
-private data class DashboardWidgetMeta(
+internal data class DashboardWidgetMeta(
     val icon: ImageVector,
     val accentColor: Color,
 )
 
-private fun dashboardWidgetMeta(widgetId: DashboardWidgetId): DashboardWidgetMeta =
+internal fun dashboardWidgetMeta(widgetId: DashboardWidgetId): DashboardWidgetMeta =
     when (widgetId) {
         DashboardWidgetId.STEPS -> DashboardWidgetMeta(Icons.AutoMirrored.Outlined.DirectionsWalk, StepsColor)
         DashboardWidgetId.WEEKLY_CARDIO_LOAD,
@@ -537,7 +536,6 @@ internal fun MutableList<DashboardWidgetSpec>.addOptionalMetric(
     noDataMessage: String? = null,
     subtitle: String? = null,
     subtitleColor: Color = accentColor,
-    showTitle: Boolean = true,
     progress: DashboardWidgetProgress? = null,
     loadingMessage: String? = null,
     onClick: (() -> Unit)?,
@@ -551,7 +549,6 @@ internal fun MutableList<DashboardWidgetSpec>.addOptionalMetric(
                     icon = icon,
                     accentColor = accentColor,
                     message = loadingMessage,
-                    showTitle = showTitle,
                     modifier = modifier,
                     onClick = onClick,
                 )
@@ -564,7 +561,6 @@ internal fun MutableList<DashboardWidgetSpec>.addOptionalMetric(
                     progress = progress,
                     subtitle = subtitle,
                     subtitleColor = subtitleColor,
-                    showTitle = showTitle,
                     modifier = modifier,
                     onClick = onClick,
                 )
@@ -575,7 +571,6 @@ internal fun MutableList<DashboardWidgetSpec>.addOptionalMetric(
                     icon = icon,
                     accentColor = accentColor,
                     message = noDataMessage ?: stringResource(R.string.no_data),
-                    showTitle = showTitle,
                     modifier = modifier,
                     onClick = onClick,
                 )
@@ -686,7 +681,6 @@ internal fun MutableList<DashboardWidgetSpec>.addWeeklyCardioLoadMetric(
 }
 
 /** The sync action: a spinner while the sync runs, since the tile is where the user sees it. */
-private val WatchSyncButtonSize = 32.dp
 private val WatchSyncGlyphSize = 18.dp
 private val WatchSyncSpinnerSize = 20.dp
 private val WatchSyncSpinnerStroke = 2.dp
@@ -703,7 +697,7 @@ private fun WatchSyncButton(isSyncing: Boolean, onClick: (() -> Unit)?) {
     IconButton(
         onClick = { onClick?.invoke() },
         enabled = onClick != null,
-        modifier = Modifier.size(WatchSyncButtonSize),
+        modifier = Modifier.size(LayoutMetrics.minTouchTarget),
     ) {
         Icon(
             imageVector = Icons.Outlined.Sync,

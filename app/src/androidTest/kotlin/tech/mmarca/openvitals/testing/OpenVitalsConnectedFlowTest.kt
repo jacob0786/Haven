@@ -47,7 +47,7 @@ import tech.mmarca.openvitals.features.dashboard.DashboardWidgetId
 import tech.mmarca.openvitals.features.manualentry.ManualEntryWidgetGrid
 import tech.mmarca.openvitals.features.manualentry.ManualEntryWidgetId
 import tech.mmarca.openvitals.features.manualentry.manualEntryWidgetSpecs
-import tech.mmarca.openvitals.features.settings.SettingsCategoryCard
+import tech.mmarca.openvitals.features.settings.SettingsCategoryRow
 import tech.mmarca.openvitals.features.settings.SettingsSection
 import tech.mmarca.openvitals.features.settings.SupportOpenVitalsCard
 import tech.mmarca.openvitals.ui.components.MetricAction
@@ -63,7 +63,7 @@ class OpenVitalsConnectedFlowTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun dashboardPrimaryFlow_opensLogStartEditAndMetricCards() {
+    fun dashboardPrimaryFlow_opensStartEditAndMetricCards() {
         val unitFormatter = testUnitFormatter()
         val dateTimeFormatterProvider = DateTimeFormatterProvider()
         val data = dashboardFixtureData()
@@ -74,7 +74,6 @@ class OpenVitalsConnectedFlowTest {
             dateTimeFormatterProvider = dateTimeFormatterProvider,
         )
         var openedMetric: DashboardWidgetId? = null
-        var openLogCount = 0
         var startActivityCount = 0
         var editToggleCount = 0
 
@@ -100,20 +99,17 @@ class OpenVitalsConnectedFlowTest {
                     onOpenActivity = {},
                     onEditActivity = {},
                     onDeleteActivity = {},
-                    onOpenLog = { openLogCount += 1 },
                     onStartActivity = { startActivityCount += 1 },
                     onToggleDashboardEdit = { editToggleCount += 1 },
                 )
             }
         }
 
-        composeRule.onNodeWithText("Log").performClick()
         composeRule.onNodeWithText("Start workout").performClick()
         composeRule.onNodeWithContentDescription("Edit summary").performClick()
         composeRule.onAllNodesWithText("Steps").onFirst().performClick()
 
         composeRule.runOnIdle {
-            assertEquals(1, openLogCount)
             assertEquals(1, startActivityCount)
             assertEquals(1, editToggleCount)
             assertEquals(DashboardWidgetId.STEPS, openedMetric)
@@ -271,7 +267,7 @@ class OpenVitalsConnectedFlowTest {
                 LazyColumn {
                     SettingsSection.entries.forEach { section ->
                         item {
-                            SettingsCategoryCard(
+                            SettingsCategoryRow(
                                 section = section,
                                 onClick = { openedSections += section },
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -307,27 +303,23 @@ class OpenVitalsConnectedFlowTest {
     fun supportCard_opensSupportActions() {
         var issuesOpenCount = 0
         var discussionOpenCount = 0
-        var supportOpenCount = 0
 
         composeRule.setContent {
             OpenVitalsTheme {
                 SupportOpenVitalsCard(
                     onOpenIssues = { issuesOpenCount += 1 },
                     onOpenDiscussion = { discussionOpenCount += 1 },
-                    onOpenSupport = { supportOpenCount += 1 },
                     modifier = Modifier.padding(16.dp),
                 )
             }
         }
 
         composeRule.onNodeWithText("Report an issue").performClick()
-        composeRule.onNodeWithText("Join Zulip discussions").performClick()
-        composeRule.onNodeWithText("Open Liberapay").performClick()
+        composeRule.onNodeWithText("View the source code").performClick()
 
         composeRule.runOnIdle {
             assertEquals(1, issuesOpenCount)
             assertEquals(1, discussionOpenCount)
-            assertEquals(1, supportOpenCount)
         }
     }
 }
