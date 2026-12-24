@@ -60,6 +60,16 @@ __pycache__/
 testData/
 # Local scratch files (sample CSVs, notes) that never ship
 local/
+# Room Kotlin sources use a package called data/local; it is not scratch data.
+# Keep everything except reviewed Kotlin source files ignored within these packages.
+!/app/src/*/kotlin/tech/mmarca/openvitals/data/local/
+/app/src/*/kotlin/tech/mmarca/openvitals/data/local/**
+!/app/src/*/kotlin/tech/mmarca/openvitals/data/local/**/
+!/app/src/*/kotlin/tech/mmarca/openvitals/data/local/**/*.kt
+!/core/data/src/*/kotlin/tech/mmarca/openwatch/data/local/
+/core/data/src/*/kotlin/tech/mmarca/openwatch/data/local/**
+!/core/data/src/*/kotlin/tech/mmarca/openwatch/data/local/**/
+!/core/data/src/*/kotlin/tech/mmarca/openwatch/data/local/**/*.kt
 
 # Haven
 *.jks
