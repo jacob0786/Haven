@@ -2,8 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Haven</string>
     <string name="cd_back">Voltar</string>
-    <string name="cd_settings">Definições</string>
-    <string name="cd_achievements">Conquistas</string>
     <string name="cd_sensor_battery_status">Estado da bateria do sensor</string>
     <string name="cd_edit_dashboard">Editar resumo</string>
     <string name="cd_finish_dashboard_editing">Concluir a edição do resumo</string>
@@ -119,6 +117,7 @@
     <string name="screen_body_composition_entry">Composição corporal</string>
     <string name="screen_vitals_measurement_entry">Registo de sinais vitais</string>
     <string name="bottom_nav_dashboard">Resumo</string>
+    <string name="bottom_nav_health">Saúde</string>
     <string name="manual_entry_activity_title">Atividade</string>
     <string name="manual_entry_date_label">Data do registo</string>
     <string name="manual_entry_time_label">Hora do registo</string>
@@ -1009,6 +1008,8 @@
     <string name="dashboard_all_widgets_added">Todos os widgets já estão no resumo.</string>
     <string name="dashboard_action_log">Registar</string>
     <string name="dashboard_action_start_workout">Iniciar treino</string>
+    <string name="dashboard_show_empty_metrics">Mostrar métricas sem dados</string>
+    <string name="dashboard_hide_empty_metrics">Ocultar métricas sem dados</string>
     <string name="dashboard_activities_today">Atividades</string>
     <string name="dashboard_delete_activity_title">Eliminar atividade?</string>
     <string name="dashboard_delete_activity_message">Eliminar esta atividade de %1$s do Haven?</string>
@@ -1175,6 +1176,9 @@
     <string name="settings_open_health_permissions">Abrir permissões do Health Connect</string>
     <string name="settings_display_group_title">Apresentação</string>
     <string name="settings_display_group_summary">Idioma, unidades, tema e gráficos</string>
+    <string name="settings_area_tracking">O que acompanha</string>
+    <string name="settings_area_devices">Dispositivos</string>
+    <string name="settings_area_data">Os seus dados</string>
     <string name="settings_activities_group_title">Atividades</string>
     <string name="settings_activities_group_summary">Atividade favorita, gravação e mapas offline</string>
     <string name="settings_sensors_group_title">Sensores e dispositivos</string>

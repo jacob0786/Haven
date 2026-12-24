@@ -132,12 +132,12 @@ class QuickLogTileService : OpenWatchTileService() {
 
         val GOAL_ML: Double = DisplayPreferences.DEFAULT_WATER_GOAL_ML.toDouble()
 
-        /** `HydrationColor` and `HeartColor`, as the app draws them; the track is the water's colour, faint. */
+        /** The water and heart accents; the track is the water's colour, faint. */
         const val HYDRATION: Int = 0xFF2E97C9.toInt()
         const val HYDRATION_TRACK: Int = 0x382E97C9
         const val HEART: Int = 0xFFD2497B.toInt()
 
-        /** `SurfaceContainerDark`, the app's tonal button, and white on every button. */
+        /** A neutral dark tonal button, and white on every button. */
         const val TONAL: Int = 0xFF2B2D30.toInt()
         const val ON_BUTTON: Int = 0xFFFFFFFF.toInt()
     }

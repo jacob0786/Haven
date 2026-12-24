@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Haven</string>
     <string name="cd_back">戻る</string>
-    <string name="cd_settings">設定</string>
-    <string name="cd_achievements">実績</string>
     <string name="cd_sensor_battery_status">センサーのバッテリー状態</string>
     <string name="cd_edit_dashboard">概要を編集</string>
     <string name="cd_finish_dashboard_editing">概要の編集を終了する</string>
@@ -120,6 +118,7 @@
     <string name="screen_body_composition_entry">体組成</string>
     <string name="screen_vitals_measurement_entry">バイタルの記録</string>
     <string name="bottom_nav_dashboard">概要</string>
+    <string name="bottom_nav_health">健康</string>
     <string name="manual_entry_activity_title">アクティビティ</string>
     <string name="manual_entry_date_label">記録日</string>
     <string name="manual_entry_time_label">記録時間</string>
@@ -1287,6 +1286,8 @@
     <string name="dashboard_all_widgets_added">すべてのウィジェットがすでにサマリーにあります。</string>
     <string name="dashboard_action_log">記録</string>
     <string name="dashboard_action_start_workout">ワークアウトを開始</string>
+    <string name="dashboard_show_empty_metrics">データのない指標を表示</string>
+    <string name="dashboard_hide_empty_metrics">データのない指標を非表示</string>
     <string name="dashboard_activities_today">アクティビティ</string>
     <string name="dashboard_delete_activity_title">アクティビティを削除しますか？</string>
     <string name="dashboard_delete_activity_message">この %1$s のアクティビティを Haven から削除しますか？</string>
@@ -1524,6 +1525,9 @@
     <string name="settings_open_health_permissions">Health Connect の権限を開く</string>
     <string name="settings_display_group_title">表示</string>
     <string name="settings_display_group_summary">言語、単位、テーマ、グラフ</string>
+    <string name="settings_area_tracking">記録する項目</string>
+    <string name="settings_area_devices">デバイス</string>
+    <string name="settings_area_data">あなたのデータ</string>
     <string name="settings_activities_group_title">アクティビティ</string>
     <string name="settings_activities_group_summary">お気に入りのアクティビティ、記録、オフライン地図</string>
     <string name="settings_sensors_group_title">センサーとデバイス</string>

@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Haven</string>
     <string name="cd_back">Takaisin</string>
-    <string name="cd_settings">Asetukset</string>
-    <string name="cd_achievements">Saavutukset</string>
     <string name="cd_sensor_battery_status">Anturin akun tila</string>
     <string name="cd_edit_dashboard">Muokkaa yhteenvetoa</string>
     <string name="cd_finish_dashboard_editing">Viimeistele yhteenvedon muokkaus</string>
@@ -193,6 +191,7 @@
     <string name="screen_body_composition_entry">Kehonkoostumus</string>
     <string name="screen_vitals_measurement_entry">Elintoimintomerkintä</string>
     <string name="bottom_nav_dashboard">Yhteenveto</string>
+    <string name="bottom_nav_health">Terveys</string>
     <string name="manual_entry_activity_title">Aktiviteetti</string>
     <string name="manual_entry_date_label">Merkinnän päivä</string>
     <string name="manual_entry_time_label">Merkinnän aika</string>
@@ -1378,6 +1377,8 @@
     <string name="dashboard_all_widgets_added">Kaikki widgetit ovat jo yhteenvedossa.</string>
     <string name="dashboard_action_log">Kirjaa</string>
     <string name="dashboard_action_start_workout">Aloita treeni</string>
+    <string name="dashboard_show_empty_metrics">Näytä mittarit ilman tietoja</string>
+    <string name="dashboard_hide_empty_metrics">Piilota mittarit ilman tietoja</string>
     <string name="dashboard_delete_activity_title">Poistetaanko aktiviteetti?</string>
     <string name="dashboard_delete_activity_message">Poistetaanko tämä %1$s-aktiviteetti Havenista?</string>
     <string name="dashboard_readiness_title">Päivän valmius</string>
@@ -1538,6 +1539,9 @@
     <string name="settings_open_health_permissions">Avaa Health Connectin käyttöoikeudet</string>
     <string name="settings_display_group_title">Näyttö</string>
     <string name="settings_display_group_summary">Kieli, yksiköt, teema ja kaaviot</string>
+    <string name="settings_area_tracking">Mitä seuraat</string>
+    <string name="settings_area_devices">Laitteet</string>
+    <string name="settings_area_data">Omat tiedot</string>
     <string name="settings_activities_group_title">Aktiviteetit</string>
     <string name="settings_activities_group_summary">Suosikkiaktiviteetti, tallennus ja offline-kartat</string>
     <string name="settings_sensors_group_title">Anturit &amp; laitteet</string>

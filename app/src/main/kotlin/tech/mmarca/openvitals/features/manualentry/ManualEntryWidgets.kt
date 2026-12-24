@@ -55,7 +55,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.Motion
+import tech.mmarca.openvitals.ui.theme.Spacing
 import tech.mmarca.openvitals.ui.theme.loopingMotionAllowed
 import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.domain.model.BodyMeasurementType
@@ -80,7 +82,7 @@ import tech.mmarca.openvitals.ui.theme.WorkoutColor
 
 internal const val ManualEntryGridColumns = 3
 internal const val ManualEntryEditWiggleDegrees = 0.45f
-internal val ManualEntryTileIconSize = 34.dp
+internal val ManualEntryTileIconSize = 28.dp
 
 @Composable
 internal fun ManualEntryWidgetGrid(
@@ -104,7 +106,7 @@ internal fun ManualEntryWidgetGrid(
         }
     }
     val rowCount = (visibleSpecs.size + ManualEntryGridColumns - 1) / ManualEntryGridColumns
-    val horizontalPadding = 12.dp
+    val horizontalPadding = LayoutMetrics.screenGutter
     val verticalPadding = 4.dp
     val spacing = 8.dp
 
@@ -201,8 +203,8 @@ internal fun ManualEntryWidgetTile(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(6.dp)
-                    .size(24.dp)
+                    .size(LayoutMetrics.minTouchTarget)
+                    .padding(Spacing.md)
                     .background(
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
                         shape = CircleShape,
@@ -494,13 +496,13 @@ internal fun ManualEntryMetricTile(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = accentColor.copy(alpha = 0.75f),
+                tint = accentColor,
                 modifier = Modifier.size(ManualEntryTileIconSize),
             )
             AutoResizeText(
                 text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
             )
         }

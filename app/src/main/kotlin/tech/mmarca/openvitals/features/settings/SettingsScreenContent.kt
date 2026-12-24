@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.BuildConfig
@@ -12,9 +13,12 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.openwatch.OpenWatchLinkSummary
 import tech.mmarca.openvitals.openwatch.openWatchStatusLine
 import tech.mmarca.openvitals.ui.components.OpenVitalsCard
+import tech.mmarca.openvitals.ui.components.OpenVitalsListGroup
 import tech.mmarca.openvitals.ui.components.PermissionCallout
 import tech.mmarca.openvitals.ui.components.SectionHeader
 import tech.mmarca.openvitals.ui.theme.LayoutMetrics
+import android.content.Intent
+import tech.mmarca.openvitals.ui.theme.Spacing
 
 internal fun LazyListScope.settingsScreenContent(
     section: SettingsSection?,
@@ -24,7 +28,7 @@ internal fun LazyListScope.settingsScreenContent(
     openWatchSummary: OpenWatchLinkSummary? = null,
 ) {
     when (section) {
-        null -> settingsRootCards(actions, openWatchSummary)
+        null -> settingsRootCards(actions)
         SettingsSection.VITALS -> {
             item { SectionHeader(stringResource(section.titleRes)) }
             item {
@@ -88,30 +92,8 @@ internal fun LazyListScope.settingsScreenContent(
     }
 }
 
-private fun LazyListScope.settingsRootCards(actions: SettingsScreenActions, openWatchSummary: OpenWatchLinkSummary?) {
-    SettingsSection.entries
-        .filter { BuildConfig.OPENVITALS_DIAGNOSTICS || it != SettingsSection.DEBUG_DIAGNOSTICS }
-        .forEach { settingsSection ->
-            item {
-                val context = androidx.compose.ui.platform.LocalContext.current
-                SettingsCategoryCard(
-                    section = settingsSection,
-                    summary = null,
-                    onClick = {
-                        if (settingsSection == SettingsSection.OPENWATCH) {
-                            runCatching {
-                                context.startActivity(
-                                    android.content.Intent().setClassName(context, "tech.mmarca.openwatch.MainActivity"),
-                                )
-                            }.onFailure { actions.onOpenSection(settingsSection) }
-                        } else {
-                            actions.onOpenSection(settingsSection)
-                        }
-                    },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            }
-        }
+private fun LazyListScope.settingsRootCards(actions: SettingsScreenActions) {
+    settingsRootGroups(onOpenSection = actions.onOpenSection)
 
     item { SectionHeader(stringResource(R.string.section_support)) }
 
@@ -134,6 +116,39 @@ private fun LazyListScope.settingsRootCards(actions: SettingsScreenActions, open
 
     item {
         SettingsVersionText()
+    }
+}
+
+/** One card per area, one row per section. */
+internal fun LazyListScope.settingsRootGroups(onOpenSection: (SettingsSection) -> Unit) {
+    val sections = SettingsSection.entries
+        .filter { BuildConfig.OPENVITALS_DIAGNOSTICS || it != SettingsSection.DEBUG_DIAGNOSTICS }
+        .groupBy { it.area }
+    SettingsArea.entries.forEach { area ->
+        item(key = area.name) {
+            val context = LocalContext.current
+            area.titleRes?.let { SectionHeader(stringResource(it)) }
+            OpenVitalsListGroup(
+                items = sections[area].orEmpty(),
+                modifier = Modifier.padding(horizontal = LayoutMetrics.screenGutter, vertical = Spacing.xs),
+            ) { section ->
+                SettingsCategoryRow(
+                    section = section,
+                    onClick = {
+                        // The watch app has its own activity; its section is the fallback without one.
+                        if (section == SettingsSection.OPENWATCH) {
+                            runCatching {
+                                context.startActivity(
+                                    Intent().setClassName(context, "tech.mmarca.openwatch.MainActivity"),
+                                )
+                            }.onFailure { onOpenSection(section) }
+                        } else {
+                            onOpenSection(section)
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 

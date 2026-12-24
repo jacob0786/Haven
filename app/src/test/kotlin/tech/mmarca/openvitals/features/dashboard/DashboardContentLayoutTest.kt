@@ -346,6 +346,58 @@ class DashboardContentLayoutTest {
         )
     }
 
+    // Tiles with nothing to show wait behind a toggle.
+
+    private fun emptyIds(
+        display: DashboardDisplayState = display(),
+        isEditingDashboard: Boolean = false,
+        sortEmptyTilesLast: Boolean = true,
+    ) = dashboardEmptyWidgetIds(
+        visibleIds = visibleIds(
+            display = display,
+            isEditingDashboard = isEditingDashboard,
+            sortEmptyTilesLast = sortEmptyTilesLast,
+        ),
+        display = display,
+        isEditingDashboard = isEditingDashboard,
+        sortEmptyTilesLast = sortEmptyTilesLast,
+    )
+
+    @Test
+    fun `the empty tiles of the grid are the ones behind the toggle`() {
+        assertEquals(setOf(DashboardWidgetId.CALORIES_OUT, DashboardWidgetId.HYDRATION), emptyIds())
+    }
+
+    @Test
+    fun `an empty hero tile stays on the page`() {
+        val withoutSteps = display(withData = setOf(DashboardWidgetId.DISTANCE, DashboardWidgetId.SLEEP))
+
+        assertTrue(DashboardWidgetId.STEPS !in emptyIds(display = withoutSteps))
+    }
+
+    @Test
+    fun `no tile is put away while editing or when empty tiles keep their place`() {
+        assertEquals(emptySet<DashboardWidgetId>(), emptyIds(isEditingDashboard = true))
+        assertEquals(emptySet<DashboardWidgetId>(), emptyIds(sortEmptyTilesLast = false))
+    }
+
+    @Test
+    fun `no tile is put away until the first load has every answer`() {
+        // Tiles leaving one by one would move the page on every arrival.
+        assertEquals(
+            emptySet<DashboardWidgetId>(),
+            emptyIds(display = display(loading = setOf(DashboardWidgetId.SLEEP))),
+        )
+    }
+
+    @Test
+    fun `the grid is as tall as its fuller column`() {
+        assertEquals(0, dashboardWidgetGridRows(emptyList()))
+        assertEquals(2, dashboardWidgetGridRows(listOf(DashboardWidgetId.DISTANCE, DashboardWidgetId.SLEEP, DashboardWidgetId.HRV)))
+        // A tile two rows high fills one column while the other takes the next two.
+        assertEquals(2, dashboardWidgetGridRows(listOf(DashboardWidgetId.STEPS, DashboardWidgetId.SLEEP, DashboardWidgetId.HRV)))
+    }
+
     // Activities.
 
     @Test

@@ -2,8 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Haven</string>
     <string name="cd_back">Назад</string>
-    <string name="cd_settings">Налаштування</string>
-    <string name="cd_achievements">Досягнення</string>
     <string name="cd_sensor_battery_status">Стан батареї датчика</string>
     <string name="cd_edit_dashboard">Редагувати огляд</string>
     <string name="cd_finish_dashboard_editing">Завершити редагування огляду</string>
@@ -153,6 +151,7 @@
     <string name="screen_body_composition_entry">Склад тіла</string>
     <string name="screen_vitals_measurement_entry">Запис показників</string>
     <string name="bottom_nav_dashboard">Огляд</string>
+    <string name="bottom_nav_health">Здоров’я</string>
     <string name="manual_entry_activity_title">Активність</string>
     <string name="manual_entry_date_label">Дата запису</string>
     <string name="manual_entry_time_label">Час запису</string>
@@ -1371,6 +1370,8 @@
     <string name="dashboard_all_widgets_added">Усі віджети вже на підсумку.</string>
     <string name="dashboard_action_log">Записати</string>
     <string name="dashboard_action_start_workout">Почати тренування</string>
+    <string name="dashboard_show_empty_metrics">Показати показники без даних</string>
+    <string name="dashboard_hide_empty_metrics">Приховати показники без даних</string>
     <string name="dashboard_activities_today">Активності</string>
     <string name="dashboard_delete_activity_title">Видалити активність?</string>
     <string name="dashboard_delete_activity_message">Видалити цю активність %1$s з Haven?</string>
@@ -1537,6 +1538,9 @@
     <string name="settings_open_health_permissions">Відкрити дозволи Health Connect</string>
     <string name="settings_display_group_title">Відображення</string>
     <string name="settings_display_group_summary">Мова, одиниці, тема та графіки</string>
+    <string name="settings_area_tracking">Що ви відстежуєте</string>
+    <string name="settings_area_devices">Пристрої</string>
+    <string name="settings_area_data">Ваші дані</string>
     <string name="settings_activities_group_title">Активності</string>
     <string name="settings_activities_group_summary">Улюблена активність, запис і офлайн-карти</string>
     <string name="settings_sensors_group_title">Датчики та пристрої</string>

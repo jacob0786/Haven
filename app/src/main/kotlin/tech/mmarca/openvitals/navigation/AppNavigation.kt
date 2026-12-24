@@ -6,9 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SelfImprovement
-import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -30,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import java.time.LocalDate
 import tech.mmarca.openvitals.R
+import tech.mmarca.openvitals.features.health.HealthScreen
 import tech.mmarca.openwatch.ui.navigation.rememberPageTransitions
 import tech.mmarca.openvitals.core.presentation.DateTimeFormatterProvider
 import tech.mmarca.openvitals.core.presentation.UnitFormatter
@@ -75,7 +74,6 @@ import tech.mmarca.openvitals.features.sleep.SleepScreen
 import tech.mmarca.openvitals.features.sleep.SleepViewModel
 import tech.mmarca.openvitals.ui.components.MetricAction
 import tech.mmarca.openvitals.ui.components.OpenVitalsAdaptiveScaffold
-import tech.mmarca.openvitals.ui.components.OpenVitalsNavigationDestination
 import tech.mmarca.openvitals.ui.components.OpenVitalsIconButton
 import tech.mmarca.openvitals.ui.components.HealthConnectNewPermissionsPrompt
 import tech.mmarca.openvitals.ui.components.LocalAppBarState
@@ -177,34 +175,19 @@ fun AppNavigation(
         navigateToDashboardAfterActivitySave()
     }
 
-    val topLevelDestinations = remember {
-        listOf(
-            OpenVitalsNavigationDestination(
-                route = Screen.Dashboard.route,
-                labelRes = R.string.bottom_nav_dashboard,
-                icon = Icons.Outlined.Dashboard,
-            ),
-        )
-    }
-    val topLevelRoutes = remember {
-        setOf(
-            Screen.Dashboard.route,
-        )
-    }
     val isActivityEntryRoute =
         currentRoute == Screen.ActivityEntry.basePath ||
             currentRoute == Screen.ActivityEntryEdit.basePath
     val showTopBar = currentRoute != null &&
         currentRoute != Screen.Onboarding.route &&
         screenAppBar?.hidesAppBar != true
-    val showNavigation =
-        topLevelDestinations.size > 1 && currentRoute?.let { it in topLevelRoutes } == true
+    val showNavigation = currentRoute in TopLevelRoutes
     val canNavigateBack =
         currentRoute != null &&
             currentRoute != Screen.Onboarding.route &&
-            currentRoute !in topLevelRoutes &&
+            currentRoute !in TopLevelRoutes &&
             navController.previousBackStackEntry != null
-    val navigationSelectedRoute = currentRoute?.takeIf { it in topLevelRoutes }
+    val navigationSelectedRoute = currentRoute?.takeIf { it in TopLevelRoutes }
     val addEntryAction = addEntryActionForCurrentRoute(
         currentRoute = currentRoute,
         currentMetricId = currentMetricId,
@@ -261,7 +244,7 @@ fun AppNavigation(
 
     OpenVitalsAdaptiveScaffold(
         title = topBarTitle,
-        navigationDestinations = topLevelDestinations,
+        navigationDestinations = TopLevelDestinations,
         currentRoute = navigationSelectedRoute,
         showTopBar = showTopBar,
         showNavigation = showNavigation,
@@ -269,15 +252,7 @@ fun AppNavigation(
         // The arrow is Back. Through the dispatcher a screen's BackHandler guards it too: it
         // used to pop the stack directly, past "unsaved changes" and "an import is running".
         onNavigateBack = { backDispatcher?.onBackPressed() ?: navController.popBackStack() },
-        onNavigate = { route ->
-            if (route in topLevelRoutes) {
-                navController.navigate(route) {
-                    popUpTo(Screen.Dashboard.route) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
-        },
+        onNavigate = navController::navigateToTopLevel,
         navigationIcon = Icons.AutoMirrored.Outlined.ArrowBack,
         navigationContentDescription = stringResource(R.string.cd_back),
         action = addEntryAction,
@@ -309,55 +284,33 @@ fun AppNavigation(
                     )
                 }
             }
-            if (currentRoute == Screen.Dashboard.route) {
-                OpenVitalsIconButton(
-                    onClick = {
-                        navController.navigate(Screen.Achievements.route) {
-                            launchSingleTop = true
-                        }
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.WorkspacePremium,
-                        contentDescription = stringResource(R.string.cd_achievements),
-                    )
-                }
-                OpenVitalsIconButton(
-                    onClick = {
-                        navController.navigate(Screen.Settings.route) {
-                            launchSingleTop = true
-                        }
-                    },
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = stringResource(R.string.cd_settings),
-                    )
-                }
-            }
         },
     ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
-            // Onboarding hands over to the app as a new page, not a deeper one.
+            // Onboarding hands over to the app as a new page, not a deeper one. So does a tab.
             enterTransition = {
-                if (initialState.destination.route == Screen.Onboarding.route) {
+                if (initialState.destination.route == Screen.Onboarding.route || isBetweenTabs()) {
                     pageTransitions.fadeThroughEnter
                 } else {
                     pageTransitions.enter(this)
                 }
             },
             exitTransition = {
-                if (initialState.destination.route == Screen.Onboarding.route) {
+                if (initialState.destination.route == Screen.Onboarding.route || isBetweenTabs()) {
                     pageTransitions.fadeThroughExit
                 } else {
                     pageTransitions.exit(this)
                 }
             },
-            popEnterTransition = pageTransitions.popEnter,
-            popExitTransition = pageTransitions.popExit,
+            popEnterTransition = {
+                if (isBetweenTabs()) pageTransitions.fadeThroughEnter else pageTransitions.popEnter(this)
+            },
+            popExitTransition = {
+                if (isBetweenTabs()) pageTransitions.fadeThroughExit else pageTransitions.popExit(this)
+            },
         ) {
             composable(Screen.Onboarding.route) {
                 val onboardingViewModel = hiltViewModel<OnboardingViewModel>()
@@ -396,7 +349,6 @@ fun AppNavigation(
                     onEditActivity = { activityId ->
                         navController.navigate(Screen.ActivityEntryEdit.createRoute(activityId))
                     },
-                    onOpenLog = { navController.navigate(Screen.ManualEntry.route) },
                     onStartActivity = {
                         navController.navigate(
                             Screen.ActivityEntry.createRoute(mode = Screen.ActivityEntryMode.RECORD),
@@ -778,6 +730,12 @@ fun AppNavigation(
                     viewModel = sleepDetailViewModel,
                     unitFormatter = unitFormatter,
                     dateTimeFormatterProvider = dateTimeFormatterProvider,
+                )
+            }
+
+            composable(Screen.Health.route) {
+                HealthScreen(
+                    onOpen = { destination -> navController.navigate(healthDestinationRoute(destination)) },
                 )
             }
 

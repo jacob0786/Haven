@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -135,7 +137,7 @@ fun OpenVitalsAdaptiveScaffold(
                                         contentDescription = stringResource(destination.labelRes),
                                     )
                                 },
-                                label = { Text(stringResource(destination.labelRes)) },
+                                label = { NavigationLabel(stringResource(destination.labelRes)) },
                                 selected = currentRoute == destination.route,
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -173,6 +175,24 @@ fun OpenVitalsAdaptiveScaffold(
     }
     scaffoldContent()
 }
+
+/**
+ * One line under a quarter of the screen. A long name gives back what the text scale added
+ * before it is cut short, and never goes below its size at the normal scale.
+ */
+@Composable
+private fun NavigationLabel(text: String) {
+    val normalSize = with(LocalDensity.current) { NavigationLabelMinSize.toSp() }
+    AutoResizeText(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = LocalContentColor.current,
+        minFontSize = normalSize,
+        maxLines = 1,
+    )
+}
+
+private val NavigationLabelMinSize = 12.dp
 
 @Composable
 fun CompactMetricActionButton(

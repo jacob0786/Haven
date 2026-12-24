@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Haven</string>
     <string name="cd_back">Zpět</string>
-    <string name="cd_settings">Nastavení</string>
-    <string name="cd_achievements">Úspěchy</string>
     <string name="cd_sensor_battery_status">Stav baterie senzoru</string>
     <string name="cd_edit_dashboard">Upravit přehled</string>
     <string name="cd_finish_dashboard_editing">Dokončit úpravy přehledu</string>
@@ -119,6 +117,7 @@
     <string name="screen_body_composition_entry">Složení těla</string>
     <string name="screen_vitals_measurement_entry">Záznam vitálních funkcí</string>
     <string name="bottom_nav_dashboard">Přehled</string>
+    <string name="bottom_nav_health">Zdraví</string>
     <string name="manual_entry_activity_title">Aktivita</string>
     <string name="manual_entry_date_label">Datum záznamu</string>
     <string name="manual_entry_time_label">Čas záznamu</string>
@@ -1013,6 +1012,8 @@
     <string name="dashboard_all_widgets_added">Všechny widgety už jsou v přehledu.</string>
     <string name="dashboard_action_log">Zaznamenat</string>
     <string name="dashboard_action_start_workout">Začít trénink</string>
+    <string name="dashboard_show_empty_metrics">Zobrazit metriky bez dat</string>
+    <string name="dashboard_hide_empty_metrics">Skrýt metriky bez dat</string>
     <string name="dashboard_activities_today">Aktivity</string>
     <string name="dashboard_delete_activity_title">Smazat aktivitu?</string>
     <string name="dashboard_delete_activity_message">Smazat tuto aktivitu „%1$s“ z Haven?</string>
@@ -1179,6 +1180,9 @@
     <string name="settings_open_health_permissions">Otevřít oprávnění Health Connect</string>
     <string name="settings_display_group_title">Zobrazení</string>
     <string name="settings_display_group_summary">Jazyk, jednotky, motiv a grafy</string>
+    <string name="settings_area_tracking">Co sledujete</string>
+    <string name="settings_area_devices">Zařízení</string>
+    <string name="settings_area_data">Vaše data</string>
     <string name="settings_activities_group_title">Aktivity</string>
     <string name="settings_activities_group_summary">Oblíbená aktivita, záznam a offline mapy</string>
     <string name="settings_sensors_group_title">Senzory a zařízení</string>

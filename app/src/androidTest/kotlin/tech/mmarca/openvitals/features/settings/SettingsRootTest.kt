@@ -17,20 +17,20 @@ import tech.mmarca.openvitals.R
 import tech.mmarca.openvitals.testing.string
 import tech.mmarca.openvitals.ui.theme.OpenVitalsTheme
 
-/** Settings is a routing surface: every section card is the only way into its screen. */
+/** Settings is a routing surface: every section row is the only way into its screen. */
 class SettingsRootTest {
 
     @get:Rule
     val composeRule = createComposeRule()
 
     @Test
-    fun everySectionRendersACardThatOpensIt() {
+    fun everySectionRendersARowThatOpensIt() {
         var opened: SettingsSection? = null
         composeRule.setContent {
             OpenVitalsTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     SettingsSection.entries.forEach { section ->
-                        SettingsCategoryCard(section = section, onClick = { opened = section })
+                        SettingsCategoryRow(section = section, onClick = { opened = section })
                     }
                 }
             }
@@ -48,18 +48,16 @@ class SettingsRootTest {
     }
 
     @Test
-    fun theSupportCardOffersItsThreeRoutesOut() {
+    fun theSupportCardOffersItsRoutesOut() {
         // Each button must reach its own handler. An earlier version never read these counters.
         var issues = 0
         var discussion = 0
-        var support = 0
         composeRule.setContent {
             OpenVitalsTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     SupportOpenVitalsCard(
                         onOpenIssues = { issues++ },
                         onOpenDiscussion = { discussion++ },
-                        onOpenSupport = { support++ },
                     )
                 }
             }
@@ -71,13 +69,10 @@ class SettingsRootTest {
             .performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.settings_support_discussion_action))
             .performScrollTo().performClick()
-        composeRule.onNodeWithText(string(R.string.settings_support_action))
-            .performScrollTo().performClick()
 
         // Each handler exactly once, so two buttons wired to one lambda fail.
         assertEquals(1, issues)
         assertEquals(1, discussion)
-        assertEquals(1, support)
     }
 
     @Test

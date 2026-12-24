@@ -2,7 +2,6 @@ package tech.mmarca.openvitals.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openvitals.core.presentation.DisplayValue
+import tech.mmarca.openvitals.ui.theme.LayoutMetrics
 import tech.mmarca.openvitals.ui.theme.accentSurfaceContainerColor
 
 val OpenVitalsCardHorizontalPadding: Dp = 16.dp
@@ -355,46 +354,10 @@ fun OpenVitalsIconButton(
     val interactionEnabled = enabled && !metricSectionEditModeActive()
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(44.dp),
+        modifier = modifier.size(LayoutMetrics.minTouchTarget),
         enabled = interactionEnabled,
     ) {
         content()
-    }
-}
-
-@Composable
-fun OpenVitalsIconSurfaceButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    content: @Composable () -> Unit,
-) {
-    val interactionEnabled = enabled && !metricSectionEditModeActive()
-    OpenVitalsSurface(
-        modifier = modifier
-            .size(52.dp)
-            .clip(CircleShape)
-            .clickable(enabled = interactionEnabled, onClick = onClick),
-        containerColor = if (interactionEnabled) {
-            containerColor
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f)
-        },
-        contentColor = if (interactionEnabled) {
-            contentColor
-        } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        },
-        shape = CircleShape,
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            content()
-        }
     }
 }
 

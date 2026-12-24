@@ -73,7 +73,6 @@ class DashboardContentTest {
                     onOpenActivity = {},
                     onEditActivity = {},
                     onDeleteActivity = {},
-                    onOpenLog = {},
                     onStartActivity = {},
                     onToggleDashboardEdit = { editToggles++ },
                 )
@@ -134,7 +133,6 @@ class DashboardContentTest {
                     onOpenActivity = {},
                     onEditActivity = {},
                     onDeleteActivity = {},
-                    onOpenLog = {},
                     onStartActivity = {},
                     onToggleDashboardEdit = {},
                 )

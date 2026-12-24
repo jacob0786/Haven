@@ -35,7 +35,6 @@ data class DashboardWidgetDisplayModel(
     /** Consumed-today figure shown under the active-caffeine headline. */
     val caffeineConsumedTodayMg: Long? = null,
     val bodyEnergySubtitle: BodyEnergyTileSubtitle? = null,
-    val showTitle: Boolean = true,
     val requiresNoDataMessage: Boolean = false,
     val isNotSetUp: Boolean = false,
     /** The metric has records in its recent lookback, just none for the selected day. */

@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Haven</string>
     <string name="cd_back">Volver</string>
-    <string name="cd_settings">Axustes</string>
-    <string name="cd_achievements">Logros</string>
     <string name="cd_sensor_battery_status">Estado do sensor da batería</string>
     <string name="cd_edit_dashboard">Editar resumo</string>
     <string name="cd_finish_dashboard_editing">Finalizar a edición do resumo</string>
@@ -120,6 +118,7 @@
     <string name="screen_body_composition_entry">Composición corporal</string>
     <string name="screen_vitals_measurement_entry">Entrada de constantes</string>
     <string name="bottom_nav_dashboard">Resumo</string>
+    <string name="bottom_nav_health">Saúde</string>
     <string name="manual_entry_activity_title">Actividade</string>
     <string name="manual_entry_date_label">Data da entrada</string>
     <string name="manual_entry_time_label">Hora da entrada</string>
@@ -1290,6 +1289,8 @@
     <string name="dashboard_all_widgets_added">Todos os widgets xa están no resumo.</string>
     <string name="dashboard_action_log">Rexistrar</string>
     <string name="dashboard_action_start_workout">Comezar adestramento</string>
+    <string name="dashboard_show_empty_metrics">Mostrar métricas sen datos</string>
+    <string name="dashboard_hide_empty_metrics">Agochar métricas sen datos</string>
     <string name="dashboard_activities_today">Actividades</string>
     <string name="dashboard_delete_activity_title">Eliminar a actividade?</string>
     <string name="dashboard_delete_activity_message">Eliminar esta actividade de %1$s de Haven?</string>
@@ -1527,6 +1528,9 @@ Se Acceder a rutas de exercicio non aparece no diálogo de acceso, abre os axust
     <string name="settings_open_health_permissions">Abrir os permisos de Health Connect</string>
     <string name="settings_display_group_title">Pantalla</string>
     <string name="settings_display_group_summary">Idioma, unidades, tema e gráficas</string>
+    <string name="settings_area_tracking">O que rexistras</string>
+    <string name="settings_area_devices">Dispositivos</string>
+    <string name="settings_area_data">Os teus datos</string>
     <string name="settings_activities_group_title">Actividades</string>
     <string name="settings_activities_group_summary">Actividade favorita, gravación e mapas sen conexión</string>
     <string name="settings_sensors_group_title">Sensores e dispositivos</string>

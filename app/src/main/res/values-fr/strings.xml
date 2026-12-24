@@ -2,8 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Haven</string>
     <string name="cd_back">Retour</string>
-    <string name="cd_settings">Paramètres</string>
-    <string name="cd_achievements">Accomplissements</string>
     <string name="cd_sensor_battery_status">État de la batterie du capteur</string>
     <string name="cd_edit_dashboard">Modifier le résumé</string>
     <string name="cd_finish_dashboard_editing">Terminer la modification du résumé</string>
@@ -120,6 +118,7 @@
     <string name="screen_body_composition_entry">Composition corporelle</string>
     <string name="screen_vitals_measurement_entry">Entrée de constantes</string>
     <string name="bottom_nav_dashboard">Résumé</string>
+    <string name="bottom_nav_health">Santé</string>
     <string name="manual_entry_activity_title">Activité</string>
     <string name="manual_entry_date_label">Date de l\'entrée</string>
     <string name="manual_entry_time_label">Heure de l\'entrée</string>
@@ -1018,6 +1017,8 @@
     <string name="dashboard_all_widgets_added">Tous les widgets sont déjà dans le résumé.</string>
     <string name="dashboard_action_log">Enregistrer</string>
     <string name="dashboard_action_start_workout">Démarrer un entraînement</string>
+    <string name="dashboard_show_empty_metrics">Afficher les mesures sans données</string>
+    <string name="dashboard_hide_empty_metrics">Masquer les mesures sans données</string>
     <string name="dashboard_activities_today">Activités</string>
     <string name="dashboard_delete_activity_title">Supprimer l\'activité ?</string>
     <string name="dashboard_delete_activity_message">Supprimer cette activité %1$s d\'Haven ?</string>
@@ -1184,6 +1185,9 @@
     <string name="settings_open_health_permissions">Ouvrir les autorisations Santé Connect</string>
     <string name="settings_display_group_title">Affichage</string>
     <string name="settings_display_group_summary">Langue, unités, thème et graphiques</string>
+    <string name="settings_area_tracking">Ce que vous suivez</string>
+    <string name="settings_area_devices">Appareils</string>
+    <string name="settings_area_data">Vos données</string>
     <string name="settings_activities_group_title">Activités</string>
     <string name="settings_activities_group_summary">Activité favorite, enregistrement et cartes hors ligne</string>
     <string name="settings_sensors_group_title">Capteurs &amp; appareils</string>

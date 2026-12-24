@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Haven</string>
-    <string name="cd_settings">Ustawienia</string>
-    <string name="cd_achievements">Osiągnięcia</string>
     <string name="cd_sensor_battery_status">Stan baterii czujnika</string>
     <string name="cd_edit_dashboard">Podsumowanie edycji</string>
     <string name="cd_finish_dashboard_editing">Zakończ edycję podsumowania</string>
@@ -113,6 +111,7 @@
     <string name="screen_body_composition_entry">Skład ciała</string>
     <string name="screen_vitals_measurement_entry">Wpis parametrów życiowych</string>
     <string name="bottom_nav_dashboard">Podsumowanie</string>
+    <string name="bottom_nav_health">Zdrowie</string>
     <string name="manual_entry_activity_title">Aktywność</string>
     <string name="manual_entry_date_label">Data wpisu</string>
     <string name="manual_entry_time_label">Czas wpisu</string>
@@ -1357,6 +1356,8 @@
     <string name="dashboard_all_widgets_added">Wszystkie widżety są już w podsumowaniu.</string>
     <string name="dashboard_action_log">Zapisz</string>
     <string name="dashboard_action_start_workout">Rozpocznij trening</string>
+    <string name="dashboard_show_empty_metrics">Pokaż wskaźniki bez danych</string>
+    <string name="dashboard_hide_empty_metrics">Ukryj wskaźniki bez danych</string>
     <string name="dashboard_delete_activity_title">Usunąć aktywność?</string>
     <string name="dashboard_delete_activity_message">Usunąć tę aktywność (%1$s) z Haven?</string>
     <string name="dashboard_readiness_title">Gotowość dzienna</string>
@@ -1517,6 +1518,9 @@
     <string name="settings_open_health_permissions">Otwórz uprawnienia Health Connect</string>
     <string name="settings_display_group_title">Wyświetlanie</string>
     <string name="settings_display_group_summary">Język, jednostki, motyw i wykresy</string>
+    <string name="settings_area_tracking">Co śledzisz</string>
+    <string name="settings_area_devices">Urządzenia</string>
+    <string name="settings_area_data">Twoje dane</string>
     <string name="settings_activities_group_title">Aktywności</string>
     <string name="settings_activities_group_summary">Ulubiona aktywność, rejestrowanie i mapy offline</string>
     <string name="settings_sensors_group_title">Czujniki i urządzenia</string>

@@ -48,7 +48,7 @@ import tech.mmarca.openvitals.features.mindfulness.MindfulnessDisplayState
 import tech.mmarca.openvitals.features.mindfulness.MindfulnessPeriodSummary
 import tech.mmarca.openvitals.features.mindfulness.MindfulnessUiState
 import tech.mmarca.openvitals.features.mindfulness.mindfulnessPeriodContent
-import tech.mmarca.openvitals.features.settings.SettingsCategoryCard
+import tech.mmarca.openvitals.features.settings.SettingsCategoryRow
 import tech.mmarca.openvitals.features.settings.SettingsSection
 import tech.mmarca.openvitals.features.settings.SettingsVersionText
 import tech.mmarca.openvitals.features.settings.SupportOpenVitalsCard
@@ -110,7 +110,6 @@ class TextScalingSweepTest {
                 onOpenActivity = {},
                 onEditActivity = {},
                 onDeleteActivity = {},
-                onOpenLog = {},
                 onStartActivity = {},
                 onToggleDashboardEdit = {},
             )
@@ -366,12 +365,11 @@ class TextScalingSweepTest {
         setScaled {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SettingsSection.entries.forEach { section ->
-                    SettingsCategoryCard(section = section, onClick = {})
+                    SettingsCategoryRow(section = section, onClick = {})
                 }
                 SupportOpenVitalsCard(
                     onOpenIssues = {},
                     onOpenDiscussion = {},
-                    onOpenSupport = {},
                 )
                 SettingsVersionText()
             }

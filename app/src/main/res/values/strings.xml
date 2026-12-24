@@ -3,8 +3,6 @@
     <string name="app_name">Haven</string>
 
     <string name="cd_back">Back</string>
-    <string name="cd_settings">Settings</string>
-    <string name="cd_achievements">Achievements</string>
     <string name="cd_sensor_battery_status">Sensor battery status</string>
     <string name="cd_edit_dashboard">Edit summary</string>
     <string name="cd_finish_dashboard_editing">Finish editing summary</string>
@@ -156,6 +154,7 @@
     <string name="screen_vitals_measurement_entry">Vitals entry</string>
 
     <string name="bottom_nav_dashboard">Summary</string>
+    <string name="bottom_nav_health">Health</string>
     <string name="manual_entry_activity_title">Activity</string>
     <string name="manual_entry_date_label">Entry date</string>
     <string name="manual_entry_time_label">Entry time</string>
@@ -1368,6 +1367,8 @@
     <string name="dashboard_all_widgets_added">All widgets are already on the summary.</string>
     <string name="dashboard_action_log">Log</string>
     <string name="dashboard_action_start_workout">Start workout</string>
+    <string name="dashboard_show_empty_metrics">Show metrics without data</string>
+    <string name="dashboard_hide_empty_metrics">Hide metrics without data</string>
     <string name="dashboard_activities_today">Activities</string>
     <string name="dashboard_delete_activity_title">Delete activity?</string>
     <string name="dashboard_delete_activity_message">Delete this %1$s activity from Haven?</string>
@@ -1537,6 +1538,9 @@
     <string name="settings_open_health_permissions">Open Health Connect permissions</string>
     <string name="settings_display_group_title">Display</string>
     <string name="settings_display_group_summary">Language, units, theme, and charts</string>
+    <string name="settings_area_tracking">What you track</string>
+    <string name="settings_area_devices">Devices</string>
+    <string name="settings_area_data">Your data</string>
     <string name="settings_activities_group_title">Activities</string>
     <string name="settings_activities_group_summary">Favorite activity, recording, and offline maps</string>
     <string name="settings_sensors_group_title">Sensors &amp; devices</string>
